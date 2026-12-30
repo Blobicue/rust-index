@@ -8166,13 +8166,6 @@
   "downloads": 164364641,
   "source": "popular"
  },
- "https://crates.io/crates/tiberius": {
-  "candidates": [],
-  "crate": "tiberius",
-  "crate_id": "4993",
-  "downloads": 6910869,
-  "source": "popular"
- },
  "https://crates.io/crates/tide": {
   "candidates": [],
   "crate": "tide",
@@ -10868,7 +10861,9 @@
   "source": "repo-alias"
  },
  "https://github.com/CurrySoftware/perlin": {
-  "candidates": [],
+  "candidates": [
+   "perlin"
+  ],
   "crate": "perlin",
   "crate_id": "6585",
   "downloads": 2758,
@@ -12350,12 +12345,13 @@
  "https://github.com/RustAudio/rust-portaudio": {
   "candidates": [
    "portaudio",
-   "portaudio-sys2"
+   "portaudio-sys2",
+   "rust-portaudio"
   ],
-  "crate": "portaudio",
-  "crate_id": "173",
-  "downloads": 747218,
-  "source": "repo-alias"
+  "crate": "rust-portaudio",
+  "crate_id": "1510",
+  "downloads": 3334,
+  "source": "repo-exact"
  },
  "https://github.com/RustCrypto/hashes": {
   "candidates": [
@@ -13446,7 +13442,19 @@
   "source": "readme"
  },
  "https://github.com/amethyst/bracket-lib": {
-  "candidates": [],
+  "candidates": [
+   "bracket-algorithm-traits",
+   "bracket-color",
+   "bracket-embedding",
+   "bracket-geometry",
+   "bracket-lib",
+   "bracket-noise",
+   "bracket-pathfinding",
+   "bracket-random",
+   "bracket-rex",
+   "bracket-terminal",
+   "rltk"
+  ],
   "crate": "bracket-lib",
   "crate_id": "211543",
   "downloads": 345451,
@@ -16359,7 +16367,11 @@
   "source": "repo-downloads"
  },
  "https://github.com/colored-rs/colored": {
-  "candidates": [],
+  "candidates": [
+   "colored",
+   "colored_truecolor",
+   "toolstr_colored"
+  ],
   "crate": "colored",
   "crate_id": "4445",
   "downloads": 300073119,
@@ -19868,7 +19880,10 @@
   "source": "readme"
  },
  "https://github.com/hominee/dyer": {
-  "candidates": [],
+  "candidates": [
+   "dyer",
+   "dyer-macros"
+  ],
   "crate": "dyer",
   "crate_id": "353632",
   "downloads": 1359167,
@@ -19919,7 +19934,15 @@
   "source": "readme"
  },
  "https://github.com/howardwu/wagyu": {
-  "candidates": [],
+  "candidates": [
+   "h-wagyu-model",
+   "wagyu",
+   "wagyu-bitcoin",
+   "wagyu-ethereum",
+   "wagyu-model",
+   "wagyu-monero",
+   "wagyu-zcash"
+  ],
   "crate": "wagyu",
   "crate_id": "156333",
   "downloads": 5736,
@@ -20312,7 +20335,9 @@
   "source": "readme"
  },
  "https://github.com/iddm/challonge-rs": {
-  "candidates": [],
+  "candidates": [
+   "challonge"
+  ],
   "crate": "challonge",
   "crate_id": "5555",
   "downloads": 13903,
@@ -20364,7 +20389,9 @@
   "source": "readme"
  },
  "https://github.com/idletea/tokio-socketcan": {
-  "candidates": [],
+  "candidates": [
+   "tokio-socketcan"
+  ],
   "crate": "tokio-socketcan",
   "crate_id": "107707",
   "downloads": 299470,
@@ -21155,7 +21182,9 @@
   "source": "readme"
  },
  "https://github.com/kand-ta/kand": {
-  "candidates": [],
+  "candidates": [
+   "kand"
+  ],
   "crate": "kand",
   "crate_id": "1565373",
   "downloads": 35993,
@@ -22684,7 +22713,16 @@
   "source": "repo-downloads"
  },
  "https://github.com/meilisearch/heed": {
-  "candidates": [],
+  "candidates": [
+   "hashtree-heed",
+   "hashtree-lmdb-master-sys",
+   "heed",
+   "heed-traits",
+   "heed-types",
+   "heed3",
+   "lmdb-master-sys",
+   "lmdb-master3-sys"
+  ],
   "crate": "heed",
   "crate_id": "174293",
   "downloads": 9024835,
@@ -23590,7 +23628,9 @@
   "source": "readme"
  },
  "https://github.com/naomijub/edn-rs": {
-  "candidates": [],
+  "candidates": [
+   "edn-rs"
+  ],
   "crate": "edn-rs",
   "crate_id": "184918",
   "downloads": 237588,
@@ -24359,12 +24399,14 @@
  },
  "https://github.com/ontola/atomic-server/": {
   "candidates": [
+   "atomic-cli",
+   "atomic-server",
    "atomic_lib"
   ],
-  "crate": "atomic_lib",
-  "crate_id": "274398",
-  "downloads": 214104,
-  "source": "repo-downloads"
+  "crate": "atomic-server",
+  "crate_id": "275020",
+  "downloads": 80867,
+  "source": "repo-exact"
  },
  "https://github.com/open-geocode-rs/open-geocode": {
   "candidates": [
@@ -27177,8 +27219,10 @@
  },
  "https://github.com/rmk-rs/rmk": {
   "candidates": [
+   "rmk",
    "rmk-config",
    "rmk-macro",
+   "rmk-rynk",
    "rmk-types",
    "rynk",
    "rynk-ble",
@@ -27186,10 +27230,10 @@
    "rynk-usb",
    "rynk-wasm"
   ],
-  "crate": "rmk-macro",
-  "crate_id": "1235050",
-  "downloads": 52729,
-  "source": "repo-downloads"
+  "crate": "rmk",
+  "crate_id": "945672",
+  "downloads": 83997,
+  "source": "repo-exact"
  },
  "https://github.com/rmqtt/rmqtt": {
   "candidates": [
@@ -28099,16 +28143,19 @@
  },
  "https://github.com/rust-lang/rustfmt": {
   "candidates": [
+   "rustfmt",
+   "rustfmt-config",
    "rustfmt-config_proc_macro",
+   "rustfmt-core",
    "rustfmt-nightly",
    "rustfmt_configuration",
    "rustfmt_emitter",
    "rustfmt_lib"
   ],
-  "crate": "rustfmt-nightly",
-  "crate_id": "18892",
-  "downloads": 483172,
-  "source": "repo-downloads"
+  "crate": "rustfmt",
+  "crate_id": "781",
+  "downloads": 622503,
+  "source": "repo-exact"
  },
  "https://github.com/rust-lang/rustlings": {
   "candidates": [
@@ -28421,7 +28468,9 @@
   "source": "repo-exact"
  },
  "https://github.com/rustmailer/persistent-scheduler": {
-  "candidates": [],
+  "candidates": [
+   "persistent-scheduler"
+  ],
   "crate": "persistent-scheduler",
   "crate_id": "1431706",
   "downloads": 12530,
@@ -29658,7 +29707,9 @@
   "source": "repo-downloads"
  },
  "https://github.com/socketcan-rs/socketcan-rs": {
-  "candidates": [],
+  "candidates": [
+   "socketcan"
+  ],
   "crate": "socketcan",
   "crate_id": "5005",
   "downloads": 11095740,
@@ -31043,12 +31094,13 @@
  },
  "https://github.com/tiberius-rs/tiberius": {
   "candidates": [
+   "tiberius",
    "tiberius-macros"
   ],
-  "crate": "tiberius-macros",
-  "crate_id": "3273576",
-  "downloads": 975283,
-  "source": "repo-downloads"
+  "crate": "tiberius",
+  "crate_id": "4993",
+  "downloads": 6910869,
+  "source": "repo-exact"
  },
  "https://github.com/tickbh/td_rlua": {
   "candidates": [

@@ -51696,112 +51696,6 @@
   ],
   "last_published": "2020-05-11"
  },
- "https://crates.io/crates/tiberius": {
-  "about": "A TDS (MSSQL) driver",
-  "categories": [],
-  "default_features": [
-   "async-native-tls",
-   "native-tls",
-   "rustls-pki-types",
-   "tds73",
-   "tds80",
-   "winauth"
-  ],
-  "features": {
-   "all": [
-    "chrono",
-    "time",
-    "tds73",
-    "tds80",
-    "sql-browser-tokio",
-    "sql-browser-smol",
-    "integrated-auth-gssapi",
-    "rust_decimal",
-    "bigdecimal",
-    "native-tls",
-    "serde",
-    "sspi-rs"
-   ],
-   "bigdecimal": [
-    "bigdecimal_"
-   ],
-   "default": [
-    "tds80",
-    "winauth",
-    "native-tls"
-   ],
-   "integrated-auth-gssapi": [
-    "libgssapi"
-   ],
-   "native-tls": [
-    "async-native-tls",
-    "rustls-pki-types"
-   ],
-   "rustls": [
-    "tokio-rustls",
-    "tokio-util",
-    "rustls-native-certs",
-    "rustls-webpki",
-    "rustls-pki-types"
-   ],
-   "rustls-webpki-roots": [
-    "rustls",
-    "dep:webpki-roots"
-   ],
-   "serde": [
-    "dep:serde",
-    "uuid/serde"
-   ],
-   "sql-browser-smol": [
-    "async-io",
-    "async-net",
-    "futures-lite"
-   ],
-   "sql-browser-tokio": [
-    "tokio",
-    "tokio-util"
-   ],
-   "sspi-rs": [
-    "sspi"
-   ],
-   "tds73": [],
-   "tds80": [
-    "tds73"
-   ],
-   "vendored-openssl": [
-    "opentls",
-    "rustls-pki-types"
-   ]
-  },
-  "implicit_features": [
-   "async-io",
-   "async-native-tls",
-   "async-net",
-   "bigdecimal",
-   "chrono",
-   "futures-lite",
-   "libgssapi",
-   "opentls",
-   "rust_decimal",
-   "rustls-native-certs",
-   "rustls-pki-types",
-   "rustls-webpki",
-   "serde",
-   "sspi",
-   "time",
-   "tokio",
-   "tokio-rustls",
-   "tokio-util",
-   "webpki-roots",
-   "winauth"
-  ],
-  "keywords": [
-   "tds",
-   "mssql",
-   "sql"
-  ],
-  "last_published": "2026-09-25"
- },
  "https://crates.io/crates/tide": {
   "about": "A minimal and pragmatic Rust web application framework built for rapid development",
   "categories": [
@@ -67010,13 +66904,13 @@
   "last_published": "2026-10-11"
  },
  "https://github.com/RustAudio/rust-portaudio": {
-  "about": "PortAudio bindings for Rust.",
+  "about": "Portaudio binding for Rust",
   "categories": [],
   "default_features": [],
   "features": {},
   "implicit_features": [],
   "keywords": [],
-  "last_published": "2024-10-13"
+  "last_published": "2015-03-03"
  },
  "https://github.com/RustCrypto/hashes": {
   "about": "Pure Rust implementation of the SHA-2 hash function family including SHA-224, SHA-256, SHA-384, and SHA-512.",
@@ -102735,151 +102629,139 @@
   "last_published": "2020-04-26"
  },
  "https://github.com/ontola/atomic-server/": {
-  "about": "Atomic Sync, a local-first data layer for apps: storage, identity, permissions and sync in one library.",
-  "categories": [
-   "database-implementations",
-   "data-structures",
-   "wasm"
+  "about": "Create, share and model Atomic Data with this graph database server. Run atomic-server without any arguments to start the server. Use --help to learn about the options.",
+  "categories": [],
+  "default_features": [
+   "atomic_lib",
+   "https",
+   "image",
+   "img",
+   "instant-acme",
+   "memchr",
+   "opentelemetry",
+   "opentelemetry-appender-tracing",
+   "opentelemetry-otlp",
+   "opentelemetry_sdk",
+   "rcgen",
+   "rustls",
+   "rustls-pemfile",
+   "telemetry",
+   "tonic",
+   "tracing-opentelemetry",
+   "wasm-plugins",
+   "wasmtime",
+   "wasmtime-wasi",
+   "webp",
+   "zip"
   ],
-  "default_features": [],
   "features": {
-   "anyhow": [
-    "dep:anyhow"
+   "arrow": [
+    "dep:arrow"
    ],
-   "config": [
-    "directories",
-    "toml"
+   "default": [
+    "https",
+    "telemetry",
+    "img",
+    "wasm-plugins"
    ],
-   "db": [
-    "dep:quick_cache",
-    "rmp-serde",
-    "redb",
-    "chacha20poly1305",
-    "x25519-dalek",
-    "x-wing",
-    "miniz_oxide"
+   "fastembed": [
+    "dep:fastembed"
    ],
-   "db-redb": [
-    "db"
+   "https": [
+    "rustls",
+    "instant-acme",
+    "rcgen",
+    "rustls-pemfile"
    ],
-   "db-sled": [
-    "db",
-    "sled",
-    "bincode1"
+   "image": [
+    "dep:image"
    ],
-   "directories": [
-    "dep:directories"
+   "img": [
+    "webp",
+    "image"
    ],
-   "discovery": [
-    "dep:pkarr"
+   "lancedb": [
+    "dep:lancedb"
    ],
-   "getrandom": [
-    "dep:getrandom"
+   "light": [
+    "https"
    ],
-   "iroh": [
-    "dep:iroh",
-    "dep:iroh-mdns-address-lookup",
-    "anyhow",
-    "dep:hostname",
-    "dep:windows-registry"
-   ],
-   "js-sys": [
-    "dep:js-sys"
-   ],
-   "opentelemetry": [
-    "dep:opentelemetry"
-   ],
-   "rdf": [
-    "dep:oxrdf"
-   ],
-   "redb": [
-    "dep:redb"
-   ],
-   "ring": [
-    "dep:ring"
-   ],
-   "rmp-serde": [
-    "dep:rmp-serde"
-   ],
-   "shell": [
-    "dep:jaq-core",
-    "dep:jaq-std",
-    "dep:jaq-json"
+   "ort": [
+    "dep:ort"
    ],
    "telemetry": [
-    "opentelemetry"
+    "tracing-opentelemetry",
+    "opentelemetry",
+    "opentelemetry-otlp/trace",
+    "opentelemetry-otlp/logs",
+    "opentelemetry-otlp/metrics",
+    "opentelemetry-otlp/grpc-tonic",
+    "opentelemetry-otlp/tls",
+    "opentelemetry-otlp/tls-roots",
+    "opentelemetry-otlp/internal-logs",
+    "tonic",
+    "rustls",
+    "opentelemetry_sdk"
    ],
-   "tokio-tungstenite": [
-    "dep:tokio-tungstenite"
+   "text-splitter": [
+    "dep:text-splitter"
    ],
-   "toml": [
-    "dep:toml"
+   "tonic": [
+    "dep:tonic"
    ],
-   "wasm": [
-    "getrandom/wasm_js",
-    "getrandom",
-    "dep:getrandom03",
-    "js-sys",
-    "wasm-bindgen",
-    "wasm-bindgen-futures",
-    "web-sys"
+   "tracing-opentelemetry": [
+    "dep:tracing-opentelemetry"
    ],
-   "wasm-bindgen": [
-    "dep:wasm-bindgen"
+   "vector-search": [
+    "dep:fastembed",
+    "dep:text-splitter",
+    "dep:lancedb",
+    "dep:arrow",
+    "dep:ort"
    ],
-   "wasm-bindgen-futures": [
-    "dep:wasm-bindgen-futures"
+   "wasm-plugins": [
+    "wasmtime",
+    "wasmtime-wasi",
+    "zip",
+    "dep:memchr"
    ],
-   "web-sys": [
-    "dep:web-sys"
+   "wasmtime": [
+    "dep:wasmtime"
    ],
-   "ws": [
-    "tokio-tungstenite",
-    "db",
-    "dep:rustls",
-    "dep:webpki-roots"
+   "wasmtime-wasi": [
+    "dep:wasmtime-wasi"
+   ],
+   "webp": [
+    "dep:webp"
+   ],
+   "zip": [
+    "dep:zip"
    ]
   },
   "implicit_features": [
-   "anyhow",
-   "bincode",
-   "chacha20poly1305",
-   "directories",
-   "getrandom",
-   "hostname",
-   "iroh",
-   "iroh-mdns-address-lookup",
-   "jaq-core",
-   "jaq-json",
-   "jaq-std",
-   "js-sys",
-   "miniz_oxide",
+   "arrow",
+   "fastembed",
+   "image",
+   "instant-acme",
+   "lancedb",
+   "memchr",
    "opentelemetry",
-   "oxrdf",
-   "pkarr",
-   "quick_cache",
-   "redb",
-   "ring",
-   "rmp-serde",
+   "opentelemetry-appender-tracing",
+   "opentelemetry-otlp",
+   "opentelemetry_sdk",
+   "ort",
+   "rcgen",
    "rustls",
-   "sled",
-   "tokio-tungstenite",
-   "toml",
-   "wasm-bindgen",
-   "wasm-bindgen-futures",
-   "web-sys",
-   "webpki-roots",
-   "windows-registry",
-   "x-wing",
-   "x25519-dalek"
+   "rustls-pemfile",
+   "text-splitter",
+   "tonic",
+   "tracing-opentelemetry",
+   "wasmtime",
+   "wasmtime-wasi",
+   "webp",
+   "zip"
   ],
-  "keywords": [
-   "local-first",
-   "sync",
-   "crdt",
-   "offline-first",
-   "p2p"
-  ],
+  "keywords": [],
   "last_published": "2026-12-26"
  },
  "https://github.com/open-geocode-rs/open-geocode": {
@@ -109835,24 +109717,163 @@
   "last_published": "2026-08-05"
  },
  "https://github.com/rmk-rs/rmk": {
-  "about": "Proc-macro crate of RMK",
+  "about": "Keyboard firmware written in Rust",
   "categories": [],
-  "default_features": [],
+  "default_features": [
+   "bt-hci?",
+   "defmt",
+   "embassy-executor",
+   "embassy-futures",
+   "embassy-nrf?",
+   "embassy-sync",
+   "embassy-time",
+   "embassy-usb",
+   "embedded-hal",
+   "embedded-hal-async",
+   "embedded-io-async",
+   "embedded-storage",
+   "embedded-storage-async",
+   "heapless",
+   "host",
+   "postcard",
+   "rmk-types",
+   "sequential-storage",
+   "storage",
+   "trouble-host?",
+   "usbd-hid",
+   "vial",
+   "vial_lock"
+  ],
   "features": {
-   "_simulator": [
-    "dep:toml",
-    "dep:serde",
-    "dep:serde_json"
+   "_ble": [
+    "dep:trouble-host",
+    "dep:rand_core",
+    "dep:bt-hci",
+    "storage"
    ],
-   "dfu_nrf": [],
-   "dfu_rp": [],
-   "dfu_split": [],
-   "watchdog": []
+   "_esp_ble": [
+    "_ble",
+    "dep:esp-hal"
+   ],
+   "_no_usb": [],
+   "_nrf_ble": [
+    "_ble",
+    "dep:embassy-nrf"
+   ],
+   "adafruit_bl": [
+    "_nrf_ble"
+   ],
+   "async_matrix": [],
+   "col2row": [],
+   "controller": [],
+   "default": [
+    "defmt",
+    "storage",
+    "vial",
+    "vial_lock"
+   ],
+   "defmt": [
+    "dep:defmt",
+    "rmk-types/defmt",
+    "embedded-hal/defmt-03",
+    "embedded-hal-async/defmt-03",
+    "embedded-io-async/defmt-03",
+    "embassy-time/defmt",
+    "embassy-usb/defmt",
+    "embassy-sync/defmt",
+    "embassy-futures/defmt",
+    "embassy-executor/defmt",
+    "usbd-hid/defmt",
+    "sequential-storage/defmt"
+   ],
+   "esp32c3_ble": [
+    "_esp_ble",
+    "_no_usb"
+   ],
+   "esp32c6_ble": [
+    "_esp_ble",
+    "_no_usb"
+   ],
+   "esp32s3_ble": [
+    "_esp_ble"
+   ],
+   "host": [],
+   "log": [
+    "dep:log",
+    "trouble-host?/log"
+   ],
+   "nrf52810_ble": [
+    "_nrf_ble",
+    "_no_usb"
+   ],
+   "nrf52811_ble": [
+    "_nrf_ble",
+    "_no_usb"
+   ],
+   "nrf52832_ble": [
+    "_nrf_ble",
+    "_no_usb"
+   ],
+   "nrf52833_ble": [
+    "_nrf_ble"
+   ],
+   "nrf52840_ble": [
+    "_nrf_ble"
+   ],
+   "pico_w_ble": [
+    "_ble",
+    "dep:embassy-rp"
+   ],
+   "rp2040": [
+    "dep:embassy-rp",
+    "dep:embassy-hal-internal",
+    "dep:rp-pac",
+    "dep:pio",
+    "dep:fixed"
+   ],
+   "split": [
+    "controller",
+    "trouble-host?/gatt-client-notification-queue-size-4"
+   ],
+   "std": [
+    "embassy-executor/arch-std",
+    "embassy-executor/executor-thread",
+    "embassy-time/std",
+    "embassy-time/generic-queue-128",
+    "critical-section?/std"
+   ],
+   "storage": [
+    "dep:embedded-storage",
+    "dep:embedded-storage-async"
+   ],
+   "usb_log": [
+    "dep:embassy-usb-logger",
+    "log"
+   ],
+   "vial": [
+    "host"
+   ],
+   "vial_lock": [
+    "vial"
+   ]
   },
   "implicit_features": [
-   "serde",
-   "serde_json",
-   "toml"
+   "bt-hci",
+   "critical-section",
+   "defmt",
+   "embassy-hal-internal",
+   "embassy-nrf",
+   "embassy-rp",
+   "embassy-usb-logger",
+   "embedded-storage",
+   "embedded-storage-async",
+   "esp-hal",
+   "fixed",
+   "log",
+   "pio",
+   "rand_core",
+   "rp-pac",
+   "trouble-host"
   ],
   "keywords": [],
   "last_published": "2026-08-29"
@@ -112120,23 +112141,17 @@
    "development-tools"
   ],
   "default_features": [
-   "cargo-fmt",
-   "rustfmt-format-diff"
+   "cargo-fmt"
   ],
   "features": {
    "cargo-fmt": [],
    "default": [
-    "cargo-fmt",
-    "rustfmt-format-diff"
-   ],
-   "generic-simd": [
-    "bytecount/generic-simd"
-   ],
-   "rustfmt-format-diff": []
+    "cargo-fmt"
+   ]
   },
   "implicit_features": [],
   "keywords": [],
-  "last_published": "2020-09-06"
+  "last_published": "2017-12-10"
  },
  "https://github.com/rust-lang/rustlings": {
   "about": "Small exercises to get you used to reading and writing Rust code!",
@@ -122005,12 +122020,109 @@
   "last_published": "2026-12-22"
  },
  "https://github.com/tiberius-rs/tiberius": {
-  "about": "Derive macros for tiberius (e.g. TableValueRow for table-valued parameters).",
+  "about": "A TDS (MSSQL) driver",
   "categories": [],
-  "default_features": [],
-  "features": {},
-  "implicit_features": [],
-  "keywords": [],
+  "default_features": [
+   "async-native-tls",
+   "native-tls",
+   "rustls-pki-types",
+   "tds73",
+   "tds80",
+   "winauth"
+  ],
+  "features": {
+   "all": [
+    "chrono",
+    "time",
+    "tds73",
+    "tds80",
+    "sql-browser-tokio",
+    "sql-browser-smol",
+    "integrated-auth-gssapi",
+    "rust_decimal",
+    "bigdecimal",
+    "native-tls",
+    "serde",
+    "sspi-rs"
+   ],
+   "bigdecimal": [
+    "bigdecimal_"
+   ],
+   "default": [
+    "tds80",
+    "winauth",
+    "native-tls"
+   ],
+   "integrated-auth-gssapi": [
+    "libgssapi"
+   ],
+   "native-tls": [
+    "async-native-tls",
+    "rustls-pki-types"
+   ],
+   "rustls": [
+    "tokio-rustls",
+    "tokio-util",
+    "rustls-native-certs",
+    "rustls-webpki",
+    "rustls-pki-types"
+   ],
+   "rustls-webpki-roots": [
+    "rustls",
+    "dep:webpki-roots"
+   ],
+   "serde": [
+    "dep:serde",
+    "uuid/serde"
+   ],
+   "sql-browser-smol": [
+    "async-io",
+    "async-net",
+    "futures-lite"
+   ],
+   "sql-browser-tokio": [
+    "tokio",
+    "tokio-util"
+   ],
+   "sspi-rs": [
+    "sspi"
+   ],
+   "tds73": [],
+   "tds80": [
+    "tds73"
+   ],
+   "vendored-openssl": [
+    "opentls",
+    "rustls-pki-types"
+   ]
+  },
+  "implicit_features": [
+   "async-io",
+   "async-native-tls",
+   "async-net",
+   "bigdecimal",
+   "chrono",
+   "futures-lite",
+   "libgssapi",
+   "opentls",
+   "rust_decimal",
+   "rustls-native-certs",
+   "rustls-pki-types",
+   "rustls-webpki",
+   "serde",
+   "sspi",
+   "time",
+   "tokio",
+   "tokio-rustls",
+   "tokio-util",
+   "webpki-roots",
+   "winauth"
+  ],
+  "keywords": [
+   "tds",
+   "mssql",
+   "sql"
+  ],
   "last_published": "2026-09-25"
  },
  "https://github.com/tickbh/td_rlua": {

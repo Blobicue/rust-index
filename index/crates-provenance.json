@@ -5,18 +5,18 @@
    "https://github.com/krojew/cdrs-tokio"
   ]
  },
- "dep_edges": 33367,
+ "dep_edges": 33391,
  "dump_snapshot": "2026-12-30-020012",
  "identity_by_source": {
-  "popular": 1270,
+  "popular": 1269,
   "readme": 804,
-  "repo-alias": 90,
-  "repo-downloads": 155,
-  "repo-exact": 475
+  "repo-alias": 89,
+  "repo-downloads": 151,
+  "repo-exact": 480
  },
  "identity_resolved": 1524,
  "nodes": 2116,
- "popular": 1270,
+ "popular": 1269,
  "popular_means_users": 100,
  "source": "https://static.crates.io/db-dump.tar.gz"
 }

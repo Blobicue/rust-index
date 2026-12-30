@@ -35,7 +35,7 @@ counts, features and dependencies from crates.io:
 - the <!-- listed -->2,116<!-- / --> projects in the
   [Awesome Rust](https://github.com/rust-unofficial/awesome-rust) list, which
   people chose by hand
-- <!-- popular -->1,270<!-- / --> popular crates that aren't in that list, such as
+- <!-- popular -->1,269<!-- / --> popular crates that aren't in that list, such as
   `serde` and `anyhow`, because at least 100 other projects use them directly
 
 Every top result says which of the two it comes from. Crates with no release in
@@ -82,7 +82,7 @@ when they open this folder.
 ## Update the data
 
 The data is a snapshot: crates.io from <!-- crates-date -->December 30, 2026<!-- / -->,
-and Awesome Rust from <!-- list-date -->December 29, 2026<!-- / -->. Once a month,
+and Awesome Rust from <!-- list-date -->December 30, 2026<!-- / -->. Once a month,
 GitHub prepares an update that is checked before it's added.
 
 To do it yourself, install Rust and run this. It downloads about 3 GB:

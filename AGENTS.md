@@ -281,8 +281,8 @@ many crates (`tokio-rs/tokio` also ships tokio-util, tokio-stream, …):
 
 Some projects have moved to another GitHub owner since their crate was
 published, so the two addresses no longer match. `tools/moved.json` holds the
-moves that GitHub itself confirmed. A matching name is not proof: of 118 such
-matches only 36 were the same project (`warp` on crates.io is a web framework,
+moves that GitHub itself confirmed. A matching name is not proof: of 233 such
+matches only 54 were the same project (`warp` on crates.io is a web framework,
 and Warp in the list is a terminal).
 
 `rustgraph.py dag` uses **normal dependencies only**. Dev-dependencies are not
