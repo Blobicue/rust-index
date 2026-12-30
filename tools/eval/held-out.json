@@ -1,473 +1,1157 @@
 {
-    "note": "Held-out queries, kept apart from tools/selftest.json. selftest is a regression gate and its wording is what the ranking was tuned on; these are for measuring, and tuning on them destroys their value. 'reworded' restates the selftest queries as sentences, so it measures wording robustness on familiar topics. 'sealed' was written before the last change and never run until after, so it measures unfamiliar topics too -- it is the honest number. IDF_ALPHA and ANCHOR_GAMMA were chosen by maximising recall on 'reworded', so that set is in-sample for those two constants; 'sealed' was not run until after they were fixed and measured the change at zero. Both sets are now spent for judging a new change -- their failures have been read. Write a fresh set.",
-    "reworded": [
-        {
-            "q": "make https requests asynchronously",
-            "ok": [
-                "reqwest",
-                "hyper"
-            ]
-        },
-        {
-            "q": "asynchronous web requests over tls",
-            "ok": [
-                "reqwest",
-                "hyper"
-            ]
-        },
-        {
-            "q": "parse flags from the command line",
-            "ok": [
-                "clap",
-                "structopt",
-                "argh",
-                "docopt"
-            ]
-        },
-        {
-            "q": "handle command line options",
-            "ok": [
-                "clap",
-                "structopt",
-                "argh",
-                "docopt"
-            ]
-        },
-        {
-            "q": "build an http backend",
-            "ok": [
-                "axum",
-                "actix-web",
-                "rocket",
-                "warp",
-                "hyper",
-                "tide"
-            ]
-        },
-        {
-            "q": "server side web application framework",
-            "ok": [
-                "axum",
-                "actix-web",
-                "rocket",
-                "warp",
-                "hyper",
-                "tide"
-            ]
-        },
-        {
-            "q": "convert structs to json and back",
-            "ok": [
-                "serde_json",
-                "serde"
-            ]
-        },
-        {
-            "q": "write json output",
-            "ok": [
-                "serde_json",
-                "serde",
-                "json"
-            ]
-        },
-        {
-            "q": "emit log messages",
-            "ok": [
-                "log",
-                "env_logger",
-                "tracing",
-                "fern",
-                "slog"
-            ]
-        },
-        {
-            "q": "application logging facade",
-            "ok": [
-                "log",
-                "env_logger",
-                "tracing",
-                "fern",
-                "slog"
-            ]
-        },
-        {
-            "q": "work with timestamps",
-            "ok": [
-                "chrono",
-                "time"
-            ]
-        },
-        {
-            "q": "gzip a file",
-            "ok": [
-                "flate2",
-                "zstd",
-                "snap",
-                "lz4",
-                "libflate"
-            ]
-        },
-        {
-            "q": "compress bytes",
-            "ok": [
-                "flate2",
-                "zstd",
-                "snap",
-                "lz4",
-                "libflate",
-                "brotli"
-            ]
-        },
-        {
-            "q": "draw an interface in the terminal",
-            "ok": [
-                "crossterm",
-                "ratatui",
-                "tui",
-                "cursive",
-                "termion"
-            ]
-        },
-        {
-            "q": "expose http endpoints",
-            "ok": [
-                "hyper",
-                "axum",
-                "actix-web",
-                "rocket",
-                "warp",
-                "tide"
-            ]
-        },
-        {
-            "q": "map database rows to structs",
-            "ok": [
-                "diesel",
-                "sea-orm",
-                "sqlx",
-                "rustorm"
-            ]
-        },
-        {
-            "q": "typed sql query builder",
-            "ok": [
-                "diesel",
-                "sea-orm",
-                "sqlx",
-                "rustorm"
-            ]
-        },
-        {
-            "q": "run work across cpu cores",
-            "ok": [
-                "rayon",
-                "crossbeam",
-                "rust-threadpool"
-            ]
-        },
-        {
-            "q": "data parallel iterators",
-            "ok": [
-                "rayon"
-            ]
-        },
-        {
-            "q": "extract data from a web page",
-            "ok": [
-                "scraper",
-                "select",
-                "html5ever",
-                "kuchiki"
-            ]
-        },
-        {
-            "q": "parse html with css selectors",
-            "ok": [
-                "scraper",
-                "select",
-                "html5ever",
-                "kuchiki"
-            ]
-        },
-        {
-            "q": "make a 2d game",
-            "ok": [
-                "ggez",
-                "bevy",
-                "piston",
-                "macroquad",
-                "tetra",
-                "amethyst"
-            ]
-        },
-        {
-            "q": "match text with a pattern",
-            "ok": [
-                "regex",
-                "onig",
-                "pcre2",
-                "fancy-regex"
-            ]
-        },
-        {
-            "q": "regex matching",
-            "ok": [
-                "regex",
-                "onig",
-                "pcre2",
-                "fancy-regex"
-            ]
-        },
-        {
-            "q": "handle websocket connections",
-            "ok": [
-                "tungstenite",
-                "ws-rs",
-                "websocket",
-                "tokio-tungstenite"
-            ]
-        },
-        {
-            "q": "desktop window with widgets",
-            "ok": [
-                "iced",
-                "druid",
-                "egui",
-                "gtk-rs",
-                "tauri",
-                "fltk-rs",
-                "slint",
-                "conrod",
-                "relm"
-            ]
-        },
-        {
-            "q": "native gui toolkit",
-            "ok": [
-                "iced",
-                "druid",
-                "egui",
-                "gtk-rs",
-                "tauri",
-                "fltk-rs",
-                "slint",
-                "conrod",
-                "relm"
-            ]
-        },
-        {
-            "q": "generate random numbers",
-            "ok": [
-                "rand"
-            ]
-        },
-        {
-            "q": "load settings from a config file",
-            "ok": [
-                "config",
-                "config-rs",
-                "toml",
-                "figment"
-            ]
-        },
-        {
-            "q": "connect to a postgresql database",
-            "ok": [
-                "postgres",
-                "tokio-postgres",
-                "sqlx",
-                "diesel",
-                "r2d2"
-            ]
-        }
-    ],
-    "sealed": [
-        {
-            "q": "i need to send email from my program",
-            "ok": [
-                "lettre",
-                "mail",
-                "email"
-            ]
-        },
-        {
-            "q": "hash a password securely",
-            "ok": [
-                "argon2",
-                "rust-argon2",
-                "bcrypt",
-                "rust-bcrypt",
-                "scrypt",
-                "libreauth"
-            ]
-        },
-        {
-            "q": "generate a uuid",
-            "ok": [
-                "uuid"
-            ]
-        },
-        {
-            "q": "parse a toml file",
-            "ok": [
-                "toml",
-                "toml-rs",
-                "serde"
-            ]
-        },
-        {
-            "q": "write a unit test with fake data",
-            "ok": [
-                "fake",
-                "fake-rs",
-                "quickcheck",
-                "proptest",
-                "mockall"
-            ]
-        },
-        {
-            "q": "measure how fast my function is",
-            "ok": [
-                "criterion",
-                "criterion-rs",
-                "bencher"
-            ]
-        },
-        {
-            "q": "show a progress bar while downloading",
-            "ok": [
-                "indicatif",
-                "pbr",
-                "linya"
-            ]
-        },
-        {
-            "q": "decode a base64 string",
-            "ok": [
-                "base64",
-                "rust-base64",
-                "data-encoding"
-            ]
-        },
-        {
-            "q": "read an excel spreadsheet",
-            "ok": [
-                "calamine",
-                "xlsxwriter",
-                "simple_excel_writer",
-                "office"
-            ]
-        },
-        {
-            "q": "render a template into html",
-            "ok": [
-                "tera",
-                "handlebars",
-                "askama",
-                "liquid",
-                "maud",
-                "horrorshow",
-                "tinytemplate"
-            ]
-        },
-        {
-            "q": "cache values in memory with expiry",
-            "ok": [
-                "lru",
-                "cached",
-                "moka",
-                "lru-cache",
-                "ttl_cache"
-            ]
-        },
-        {
-            "q": "talk to redis",
-            "ok": [
-                "redis",
-                "redis-rs",
-                "fred"
-            ]
-        },
-        {
-            "q": "schedule a job to run later",
-            "ok": [
-                "cron",
-                "job_scheduler",
-                "clokwerk",
-                "delay_timer",
-                "tokio-cron-scheduler"
-            ]
-        },
-        {
-            "q": "resize an image",
-            "ok": [
-                "image",
-                "imageproc",
-                "raster",
-                "resize"
-            ]
-        },
-        {
-            "q": "speak to an api over grpc",
-            "ok": [
-                "tonic",
-                "grpc",
-                "grpc-rs",
-                "tower"
-            ]
-        },
-        {
-            "q": "watch a directory for changes",
-            "ok": [
-                "notify",
-                "hotwatch",
-                "inotify",
-                "watchexec"
-            ]
-        },
-        {
-            "q": "encrypt a file",
-            "ok": [
-                "ring",
-                "rust-crypto",
-                "sodiumoxide",
-                "openssl",
-                "orion",
-                "age",
-                "rage",
-                "aes"
-            ]
-        },
-        {
-            "q": "pretty print a table to stdout",
-            "ok": [
-                "prettytable",
-                "prettytable-rs",
-                "tabled",
-                "comfy-table",
-                "term-table",
-                "cli-table"
-            ]
-        },
-        {
-            "q": "do math with big integers",
-            "ok": [
-                "num-bigint",
-                "num",
-                "rug",
-                "ramp",
-                "ibig"
-            ]
-        },
-        {
-            "q": "build a state machine",
-            "ok": [
-                "machine",
-                "sm",
-                "rust-fsm",
-                "state_machine_future",
-                "statig"
-            ]
-        }
-    ]
+ "note": "Questions for measuring, kept apart from tools/selftest.json. 'reworded' and 'sealed' are from August 2026 and have been read many times since. 'december-open' and 'december-sealed' were written in December 2026 by an agent that had never seen this tool or its data, then split at random. The open half was used to check settings for 0.2.0; the sealed half was run once, after everything was final. All of them are spent now: judge the next change with new questions.",
+ "reworded": [
+  {
+   "q": "make https requests asynchronously",
+   "ok": [
+    "reqwest",
+    "hyper"
+   ]
+  },
+  {
+   "q": "asynchronous web requests over tls",
+   "ok": [
+    "reqwest",
+    "hyper"
+   ]
+  },
+  {
+   "q": "parse flags from the command line",
+   "ok": [
+    "clap",
+    "structopt",
+    "argh",
+    "docopt"
+   ]
+  },
+  {
+   "q": "handle command line options",
+   "ok": [
+    "clap",
+    "structopt",
+    "argh",
+    "docopt"
+   ]
+  },
+  {
+   "q": "build an http backend",
+   "ok": [
+    "axum",
+    "actix-web",
+    "rocket",
+    "warp",
+    "hyper",
+    "tide"
+   ]
+  },
+  {
+   "q": "server side web application framework",
+   "ok": [
+    "axum",
+    "actix-web",
+    "rocket",
+    "warp",
+    "hyper",
+    "tide"
+   ]
+  },
+  {
+   "q": "convert structs to json and back",
+   "ok": [
+    "serde_json",
+    "serde"
+   ]
+  },
+  {
+   "q": "write json output",
+   "ok": [
+    "serde_json",
+    "serde",
+    "json"
+   ]
+  },
+  {
+   "q": "emit log messages",
+   "ok": [
+    "log",
+    "env_logger",
+    "tracing",
+    "fern",
+    "slog"
+   ]
+  },
+  {
+   "q": "application logging facade",
+   "ok": [
+    "log",
+    "env_logger",
+    "tracing",
+    "fern",
+    "slog"
+   ]
+  },
+  {
+   "q": "work with timestamps",
+   "ok": [
+    "chrono",
+    "time"
+   ]
+  },
+  {
+   "q": "gzip a file",
+   "ok": [
+    "flate2",
+    "zstd",
+    "snap",
+    "lz4",
+    "libflate"
+   ]
+  },
+  {
+   "q": "compress bytes",
+   "ok": [
+    "flate2",
+    "zstd",
+    "snap",
+    "lz4",
+    "libflate",
+    "brotli"
+   ]
+  },
+  {
+   "q": "draw an interface in the terminal",
+   "ok": [
+    "crossterm",
+    "ratatui",
+    "tui",
+    "cursive",
+    "termion"
+   ]
+  },
+  {
+   "q": "expose http endpoints",
+   "ok": [
+    "hyper",
+    "axum",
+    "actix-web",
+    "rocket",
+    "warp",
+    "tide"
+   ]
+  },
+  {
+   "q": "map database rows to structs",
+   "ok": [
+    "diesel",
+    "sea-orm",
+    "sqlx",
+    "rustorm"
+   ]
+  },
+  {
+   "q": "typed sql query builder",
+   "ok": [
+    "diesel",
+    "sea-orm",
+    "sqlx",
+    "rustorm"
+   ]
+  },
+  {
+   "q": "run work across cpu cores",
+   "ok": [
+    "rayon",
+    "crossbeam",
+    "rust-threadpool"
+   ]
+  },
+  {
+   "q": "data parallel iterators",
+   "ok": [
+    "rayon"
+   ]
+  },
+  {
+   "q": "extract data from a web page",
+   "ok": [
+    "scraper",
+    "select",
+    "html5ever",
+    "kuchiki"
+   ]
+  },
+  {
+   "q": "parse html with css selectors",
+   "ok": [
+    "scraper",
+    "select",
+    "html5ever",
+    "kuchiki"
+   ]
+  },
+  {
+   "q": "make a 2d game",
+   "ok": [
+    "ggez",
+    "bevy",
+    "piston",
+    "macroquad",
+    "tetra",
+    "amethyst"
+   ]
+  },
+  {
+   "q": "match text with a pattern",
+   "ok": [
+    "regex",
+    "onig",
+    "pcre2",
+    "fancy-regex"
+   ]
+  },
+  {
+   "q": "regex matching",
+   "ok": [
+    "regex",
+    "onig",
+    "pcre2",
+    "fancy-regex"
+   ]
+  },
+  {
+   "q": "handle websocket connections",
+   "ok": [
+    "tungstenite",
+    "ws-rs",
+    "websocket",
+    "tokio-tungstenite"
+   ]
+  },
+  {
+   "q": "desktop window with widgets",
+   "ok": [
+    "iced",
+    "druid",
+    "egui",
+    "gtk-rs",
+    "tauri",
+    "fltk-rs",
+    "slint",
+    "conrod",
+    "relm"
+   ]
+  },
+  {
+   "q": "native gui toolkit",
+   "ok": [
+    "iced",
+    "druid",
+    "egui",
+    "gtk-rs",
+    "tauri",
+    "fltk-rs",
+    "slint",
+    "conrod",
+    "relm"
+   ]
+  },
+  {
+   "q": "generate random numbers",
+   "ok": [
+    "rand"
+   ]
+  },
+  {
+   "q": "load settings from a config file",
+   "ok": [
+    "config",
+    "config-rs",
+    "toml",
+    "figment"
+   ]
+  },
+  {
+   "q": "connect to a postgresql database",
+   "ok": [
+    "postgres",
+    "tokio-postgres",
+    "sqlx",
+    "diesel",
+    "r2d2"
+   ]
+  }
+ ],
+ "sealed": [
+  {
+   "q": "i need to send email from my program",
+   "ok": [
+    "lettre",
+    "mail",
+    "email"
+   ]
+  },
+  {
+   "q": "hash a password securely",
+   "ok": [
+    "argon2",
+    "rust-argon2",
+    "bcrypt",
+    "rust-bcrypt",
+    "scrypt",
+    "libreauth"
+   ]
+  },
+  {
+   "q": "generate a uuid",
+   "ok": [
+    "uuid"
+   ]
+  },
+  {
+   "q": "parse a toml file",
+   "ok": [
+    "toml",
+    "toml-rs",
+    "serde"
+   ]
+  },
+  {
+   "q": "write a unit test with fake data",
+   "ok": [
+    "fake",
+    "fake-rs",
+    "quickcheck",
+    "proptest",
+    "mockall"
+   ]
+  },
+  {
+   "q": "measure how fast my function is",
+   "ok": [
+    "criterion",
+    "criterion-rs",
+    "bencher"
+   ]
+  },
+  {
+   "q": "show a progress bar while downloading",
+   "ok": [
+    "indicatif",
+    "pbr",
+    "linya"
+   ]
+  },
+  {
+   "q": "decode a base64 string",
+   "ok": [
+    "base64",
+    "rust-base64",
+    "data-encoding"
+   ]
+  },
+  {
+   "q": "read an excel spreadsheet",
+   "ok": [
+    "calamine",
+    "xlsxwriter",
+    "simple_excel_writer",
+    "office"
+   ]
+  },
+  {
+   "q": "render a template into html",
+   "ok": [
+    "tera",
+    "handlebars",
+    "askama",
+    "liquid",
+    "maud",
+    "horrorshow",
+    "tinytemplate"
+   ]
+  },
+  {
+   "q": "cache values in memory with expiry",
+   "ok": [
+    "lru",
+    "cached",
+    "moka",
+    "lru-cache",
+    "ttl_cache"
+   ]
+  },
+  {
+   "q": "talk to redis",
+   "ok": [
+    "redis",
+    "redis-rs",
+    "fred"
+   ]
+  },
+  {
+   "q": "schedule a job to run later",
+   "ok": [
+    "cron",
+    "job_scheduler",
+    "clokwerk",
+    "delay_timer",
+    "tokio-cron-scheduler"
+   ]
+  },
+  {
+   "q": "resize an image",
+   "ok": [
+    "image",
+    "imageproc",
+    "raster",
+    "resize"
+   ]
+  },
+  {
+   "q": "speak to an api over grpc",
+   "ok": [
+    "tonic",
+    "grpc",
+    "grpc-rs",
+    "tower"
+   ]
+  },
+  {
+   "q": "watch a directory for changes",
+   "ok": [
+    "notify",
+    "hotwatch",
+    "inotify",
+    "watchexec"
+   ]
+  },
+  {
+   "q": "encrypt a file",
+   "ok": [
+    "ring",
+    "rust-crypto",
+    "sodiumoxide",
+    "openssl",
+    "orion",
+    "age",
+    "rage",
+    "aes"
+   ]
+  },
+  {
+   "q": "pretty print a table to stdout",
+   "ok": [
+    "prettytable",
+    "prettytable-rs",
+    "tabled",
+    "comfy-table",
+    "term-table",
+    "cli-table"
+   ]
+  },
+  {
+   "q": "do math with big integers",
+   "ok": [
+    "num-bigint",
+    "num",
+    "rug",
+    "ramp",
+    "ibig"
+   ]
+  },
+  {
+   "q": "build a state machine",
+   "ok": [
+    "machine",
+    "sm",
+    "rust-fsm",
+    "state_machine_future",
+    "statig"
+   ]
+  }
+ ],
+ "december-open": [
+  {
+   "q": "terminate TLS in my server",
+   "ok": [
+    "rustls",
+    "tokio-rustls",
+    "native-tls",
+    "openssl",
+    "tokio-native-tls"
+   ]
+  },
+  {
+   "q": "turn an error into a readable chain with added context",
+   "ok": [
+    "anyhow",
+    "eyre",
+    "color-eyre"
+   ]
+  },
+  {
+   "q": "draw with the GPU on every platform",
+   "ok": [
+    "wgpu",
+    "glow",
+    "vulkano",
+    "ash",
+    "blade-graphics"
+   ]
+  },
+  {
+   "q": "match text against regular expressions",
+   "ok": [
+    "regex",
+    "fancy-regex",
+    "regex-lite",
+    "pcre2"
+   ]
+  },
+  {
+   "q": "talk to a device over UART or COM port",
+   "ok": [
+    "serialport",
+    "tokio-serial",
+    "serial2"
+   ]
+  },
+  {
+   "q": "publish sensor readings over MQTT",
+   "ok": [
+    "rumqttc",
+    "paho-mqtt",
+    "ntex-mqtt"
+   ]
+  },
+  {
+   "q": "initialize a global value once on first use",
+   "ok": [
+    "once_cell",
+    "lazy_static"
+   ]
+  },
+  {
+   "q": "write my own derive macro",
+   "ok": [
+    "syn",
+    "quote",
+    "proc-macro2",
+    "darling",
+    "synstructure",
+    "virtue"
+   ]
+  },
+  {
+   "q": "record diagnostic messages with levels and structured fields",
+   "ok": [
+    "tracing",
+    "log",
+    "slog"
+   ]
+  },
+  {
+   "q": "draw an interactive full-screen text interface",
+   "ok": [
+    "ratatui",
+    "cursive"
+   ]
+  },
+  {
+   "q": "run many async tasks on an event loop",
+   "ok": [
+    "tokio",
+    "smol"
+   ]
+  },
+  {
+   "q": "serve and call gRPC endpoints",
+   "ok": [
+    "tonic",
+    "volo-grpc"
+   ]
+  },
+  {
+   "q": "walk a directory tree recursively",
+   "ok": [
+    "walkdir",
+    "ignore"
+   ]
+  },
+  {
+   "q": "connect peers directly without a central server",
+   "ok": [
+    "libp2p",
+    "iroh"
+   ]
+  },
+  {
+   "q": "matrices and linear algebra",
+   "ok": [
+    "nalgebra",
+    "ndarray",
+    "faer"
+   ]
+  },
+  {
+   "q": "generate bindings to call a C library",
+   "ok": [
+    "bindgen"
+   ]
+  },
+  {
+   "q": "color the text my terminal tool prints",
+   "ok": [
+    "owo-colors",
+    "colored",
+    "yansi",
+    "nu-ansi-term",
+    "anstyle",
+    "termcolor"
+   ]
+  },
+  {
+   "q": "extract elements from web pages with CSS selectors",
+   "ok": [
+    "scraper",
+    "select",
+    "tl",
+    "kuchikiki",
+    "dom_query"
+   ]
+  },
+  {
+   "q": "generate random numbers",
+   "ok": [
+    "rand",
+    "fastrand",
+    "getrandom",
+    "oorandom"
+   ]
+  },
+  {
+   "q": "store user passwords safely",
+   "ok": [
+    "argon2",
+    "bcrypt",
+    "scrypt",
+    "password-auth",
+    "rust-argon2"
+   ]
+  },
+  {
+   "q": "a map that remembers insertion order",
+   "ok": [
+    "indexmap",
+    "ordermap",
+    "hashlink"
+   ]
+  },
+  {
+   "q": "ask the user interactive questions in the terminal",
+   "ok": [
+    "dialoguer",
+    "inquire",
+    "cliclack",
+    "requestty",
+    "promkit"
+   ]
+  },
+  {
+   "q": "show bytes as hexadecimal and back",
+   "ok": [
+    "hex",
+    "const-hex",
+    "faster-hex",
+    "data-encoding",
+    "base16ct"
+   ]
+  },
+  {
+   "q": "react when files change on disk",
+   "ok": [
+    "notify",
+    "watchexec"
+   ]
+  },
+  {
+   "q": "play sound files through the speakers",
+   "ok": [
+    "rodio",
+    "kira"
+   ]
+  },
+  {
+   "q": "define my own error enum without boilerplate",
+   "ok": [
+    "thiserror",
+    "snafu",
+    "derive_more",
+    "miette"
+   ]
+  },
+  {
+   "q": "let JavaScript and my browser module talk",
+   "ok": [
+    "wasm-bindgen"
+   ]
+  },
+  {
+   "q": "make a 2D or 3D game",
+   "ok": [
+    "bevy",
+    "macroquad",
+    "ggez",
+    "fyrox"
+   ]
+  },
+  {
+   "q": "call a REST API over HTTPS",
+   "ok": [
+    "reqwest",
+    "ureq",
+    "hyper",
+    "isahc",
+    "attohttpc"
+   ]
+  },
+  {
+   "q": "show diagnostic messages in the terminal while developing",
+   "ok": [
+    "env_logger",
+    "tracing-subscriber",
+    "pretty_env_logger",
+    "simple_logger",
+    "fern",
+    "flexi_logger"
+   ]
+  },
+  {
+   "q": "ship a desktop app with a web frontend",
+   "ok": [
+    "tauri",
+    "dioxus",
+    "wry"
+   ]
+  },
+  {
+   "q": "build a web server with routes and handlers",
+   "ok": [
+    "axum",
+    "actix-web",
+    "rocket",
+    "poem",
+    "warp",
+    "salvo"
+   ]
+  },
+  {
+   "q": "render README-style .md text as HTML",
+   "ok": [
+    "pulldown-cmark",
+    "comrak",
+    "markdown"
+   ]
+  },
+  {
+   "q": "train and run neural networks",
+   "ok": [
+    "burn",
+    "candle-core",
+    "tch"
+   ]
+  },
+  {
+   "q": "encrypt data with an authenticated symmetric cipher",
+   "ok": [
+    "aes-gcm",
+    "chacha20poly1305",
+    "ring",
+    "aws-lc-rs",
+    "aes-gcm-siv"
+   ]
+  },
+  {
+   "q": "open a window and receive keyboard input",
+   "ok": [
+    "winit",
+    "sdl2",
+    "sdl3",
+    "glfw",
+    "tao"
+   ]
+  },
+  {
+   "q": "cheaply print diagnostics from firmware over a debug probe",
+   "ok": [
+    "defmt",
+    "rtt-target"
+   ]
+  },
+  {
+   "q": "async firmware framework for microcontrollers",
+   "ok": [
+    "embassy-executor",
+    "rtic"
+   ]
+  },
+  {
+   "q": "query Postgres or MySQL with async code",
+   "ok": [
+    "sqlx",
+    "diesel-async",
+    "tokio-postgres",
+    "mysql_async",
+    "sea-orm"
+   ]
+  },
+  {
+   "q": "create scratch files that delete themselves",
+   "ok": [
+    "tempfile",
+    "temp-dir",
+    "assert_fs"
+   ]
+  }
+ ],
+ "december-sealed": [
+  {
+   "q": "analyze large tables of data like pandas",
+   "ok": [
+    "polars",
+    "datafusion"
+   ]
+  },
+  {
+   "q": "send messages between threads with multiple consumers",
+   "ok": [
+    "crossbeam-channel",
+    "flume",
+    "async-channel",
+    "kanal",
+    "crossbeam"
+   ]
+  },
+  {
+   "q": "parse command line flags and subcommands",
+   "ok": [
+    "clap",
+    "argh",
+    "bpaf",
+    "lexopt",
+    "pico-args"
+   ]
+  },
+  {
+   "q": "build a parser from small combinators",
+   "ok": [
+    "nom",
+    "winnow",
+    "chumsky",
+    "combine"
+   ]
+  },
+  {
+   "q": "real-time two-way communication with browsers",
+   "ok": [
+    "tokio-tungstenite",
+    "tungstenite",
+    "fastwebsockets",
+    "socketioxide"
+   ]
+  },
+  {
+   "q": "read and write JSON into my structs",
+   "ok": [
+    "serde_json",
+    "serde",
+    "simd-json",
+    "sonic-rs"
+   ]
+  },
+  {
+   "q": "send an email from my program",
+   "ok": [
+    "lettre",
+    "mail-send"
+   ]
+  },
+  {
+   "q": "decode MP3 and FLAC into samples",
+   "ok": [
+    "symphonia",
+    "minimp3"
+   ]
+  },
+  {
+   "q": "split a loop across all CPU cores",
+   "ok": [
+    "rayon"
+   ]
+  },
+  {
+   "q": "use my in-memory Redis cache server",
+   "ok": [
+    "redis",
+    "fred"
+   ]
+  },
+  {
+   "q": "embedded key-value store without a server",
+   "ok": [
+    "redb",
+    "rocksdb",
+    "fjall",
+    "heed"
+   ]
+  },
+  {
+   "q": "produce and consume Kafka messages",
+   "ok": [
+    "rdkafka",
+    "rskafka"
+   ]
+  },
+  {
+   "q": "measure how fast a function runs, statistically",
+   "ok": [
+    "criterion",
+    "divan"
+   ]
+  },
+  {
+   "q": "create PDF documents",
+   "ok": [
+    "printpdf",
+    "krilla",
+    "pdf-writer",
+    "lopdf",
+    "typst"
+   ]
+  },
+  {
+   "q": "call my Rust functions from Python",
+   "ok": [
+    "pyo3"
+   ]
+  },
+  {
+   "q": "turn bytes into text safe for URLs",
+   "ok": [
+    "base64",
+    "data-encoding",
+    "base64ct",
+    "base64-simd"
+   ]
+  },
+  {
+   "q": "generate a parser from a grammar file",
+   "ok": [
+    "pest",
+    "lalrpop",
+    "peg"
+   ]
+  },
+  {
+   "q": "replace a trait with a fake in tests",
+   "ok": [
+    "mockall",
+    "unimock",
+    "faux",
+    "mry"
+   ]
+  },
+  {
+   "q": "resize and convert PNG and JPEG pictures",
+   "ok": [
+    "image",
+    "zune-image",
+    "fast_image_resize",
+    "photon-rs"
+   ]
+  },
+  {
+   "q": "load settings from a YAML document",
+   "ok": [
+    "serde_yaml_ng",
+    "serde_norway",
+    "serde-saphyr",
+    "saphyr",
+    "yaml-rust2"
+   ]
+  },
+  {
+   "q": "issue and verify login tokens for an API",
+   "ok": [
+    "jsonwebtoken",
+    "jwt-simple",
+    "josekit",
+    "biscuit-auth",
+    "pasetors"
+   ]
+  },
+  {
+   "q": "generate random inputs to check invariants in tests",
+   "ok": [
+    "proptest",
+    "quickcheck",
+    "bolero",
+    "arbtest",
+    "hegeltest"
+   ]
+  },
+  {
+   "q": "merge settings from files and environment variables",
+   "ok": [
+    "config",
+    "figment",
+    "confique"
+   ]
+  },
+  {
+   "q": "keep short lists on the stack, not heap",
+   "ok": [
+    "smallvec",
+    "arrayvec",
+    "tinyvec"
+   ]
+  },
+  {
+   "q": "give each record a globally unique identifier",
+   "ok": [
+    "uuid",
+    "ulid",
+    "uuid7",
+    "nanoid"
+   ]
+  },
+  {
+   "q": "make charts from my data",
+   "ok": [
+    "plotters",
+    "plotly",
+    "charming",
+    "poloto"
+   ]
+  },
+  {
+   "q": "read Excel spreadsheets",
+   "ok": [
+    "calamine",
+    "umya-spreadsheet"
+   ]
+  },
+  {
+   "q": "compute a SHA-256 digest of a file",
+   "ok": [
+    "sha2",
+    "ring",
+    "aws-lc-rs",
+    "openssl"
+   ]
+  },
+  {
+   "q": "read a hand-edited config file in Cargo's format",
+   "ok": [
+    "toml",
+    "toml_edit",
+    "basic-toml"
+   ]
+  },
+  {
+   "q": "a concurrent map shared by many threads",
+   "ok": [
+    "dashmap",
+    "papaya",
+    "scc",
+    "flurry"
+   ]
+  },
+  {
+   "q": "multiplexed encrypted streams over UDP",
+   "ok": [
+    "quinn",
+    "s2n-quic",
+    "quiche"
+   ]
+  },
+  {
+   "q": "pack structs into a compact binary format",
+   "ok": [
+    "bincode",
+    "postcard",
+    "rmp-serde",
+    "bitcode",
+    "borsh",
+    "ciborium"
+   ]
+  },
+  {
+   "q": "build a native desktop app with widgets",
+   "ok": [
+    "egui",
+    "eframe",
+    "iced",
+    "slint",
+    "gtk4",
+    "dioxus"
+   ]
+  },
+  {
+   "q": "very fast non-cryptographic hashing for hash map keys",
+   "ok": [
+    "ahash",
+    "rustc-hash",
+    "foldhash",
+    "xxhash-rust",
+    "gxhash"
+   ]
+  },
+  {
+   "q": "sign messages with elliptic curve keys",
+   "ok": [
+    "ed25519-dalek",
+    "k256",
+    "p256",
+    "ring",
+    "aws-lc-rs",
+    "secp256k1"
+   ]
+  },
+  {
+   "q": "handle calendar dates and timezones across regions",
+   "ok": [
+    "chrono",
+    "jiff",
+    "time"
+   ]
+  },
+  {
+   "q": "pick up variables from a .env file",
+   "ok": [
+    "dotenvy"
+   ]
+  },
+  {
+   "q": "low-level access to microphone and speaker streams",
+   "ok": [
+    "cpal"
+   ]
+  },
+  {
+   "q": "show a progress bar for long downloads",
+   "ok": [
+    "indicatif",
+    "kdam",
+    "linya"
+   ]
+  },
+  {
+   "q": "write a native addon for Node.js",
+   "ok": [
+    "napi",
+    "neon"
+   ]
+  }
+ ]
 }

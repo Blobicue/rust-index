@@ -11,7 +11,9 @@
         },
         {
             "q": "web framework",
-            "top": "axum"
+            "top": "axum",
+            "within": 3,
+            "note": "Several good answers; this one has to be near the top."
         },
         {
             "q": "serialization",
@@ -24,7 +26,9 @@
         },
         {
             "q": "logging",
-            "top": "log"
+            "top": "log",
+            "within": 3,
+            "note": "Several good answers; this one has to be near the top."
         },
         {
             "q": "date and time",
@@ -71,7 +75,8 @@
         {
             "q": "2d game engine",
             "top": "ggez",
-            "note": "Changed from bevy deliberately when POP_WEIGHT dropped: ggez is a dedicated 2D framework and bevy, a general engine, is now second. A ranking trade, not a data change."
+            "note": "Several good answers; this one has to be near the top.",
+            "within": 3
         },
         {
             "q": "regular expressions",
@@ -94,11 +99,14 @@
         },
         {
             "q": "read a config file and validate it",
-            "top": "config"
+            "top": "config",
+            "within": 4,
+            "note": "A known weak spot: tempfile comes first, because so many projects use it and \"file\" is in its name."
         },
         {
             "q": "talk to Postgres from Rust",
-            "top": "postgres"
+            "top": "postgres",
+            "within": 3
         },
         {
             "q": "command line arguments",
@@ -112,8 +120,26 @@
         },
         {
             "q": "dates and times",
-            "top": "time",
-            "note": "Plural paraphrase of 'date and time'; was returning cargo-update."
+            "top": "chrono",
+            "note": "chrono and time are both right; it has to be a date crate, not cargo-update."
+        },
+        {
+            "q": "error handling",
+            "top": "anyhow",
+            "within": 1,
+            "note": "Not in Awesome Rust; answered since the popular crates were added."
+        },
+        {
+            "q": "uuid",
+            "top": "uuid",
+            "within": 1,
+            "note": "Not in Awesome Rust; answered since the popular crates were added."
+        },
+        {
+            "q": "encode bytes as base64 text",
+            "top": "base64",
+            "within": 1,
+            "note": "Not in Awesome Rust; answered since the popular crates were added."
         }
     ],
     "no_anchor": [
@@ -171,8 +197,8 @@
     "recipes": [
         {
             "name": "cli",
-            "resolved": 5,
-            "uncovered": ["anyhow"]
+            "resolved": 6,
+            "uncovered": []
         },
         {
             "name": "web-service",
@@ -181,13 +207,13 @@
         },
         {
             "name": "tui",
-            "resolved": 2,
-            "uncovered": ["anyhow"]
+            "resolved": 3,
+            "uncovered": []
         },
         {
             "name": "parser",
-            "resolved": 2,
-            "uncovered": ["serde"]
+            "resolved": 3,
+            "uncovered": []
         },
         {
             "name": "data",

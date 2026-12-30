@@ -29,11 +29,17 @@ For any other crate, you still get the recommendation.
 
 ## The two tools
 
-**`tools/rustgraph.py` picks a crate.** It searches the
-[Awesome Rust](https://github.com/rust-unofficial/awesome-rust) list
-(2,116 projects), together with download counts, features and dependencies from
-crates.io. Every top result shows its line in the list, and crates with no
-release in three years are marked `DORMANT`.
+**`tools/rustgraph.py` picks a crate.** It searches two sources, using download
+counts, features and dependencies from crates.io:
+
+- the <!-- listed -->2,116<!-- / --> projects in the
+  [Awesome Rust](https://github.com/rust-unofficial/awesome-rust) list, which
+  people chose by hand
+- <!-- popular -->1,270<!-- / --> popular crates that aren't in that list, such as
+  `serde` and `anyhow`, because at least 100 other projects use them directly
+
+Every top result says which of the two it comes from. Crates with no release in
+three years are marked `DORMANT`.
 
 **`repograph/` explains code.** Point it at a Rust or Go project to look up
 symbols, callers, types and examples. Rust doc examples are marked `VERIFIED`
@@ -45,11 +51,14 @@ only if the crate's own tests run them.
 
 These are measurements, and some of them are not flattering.
 
-- **Read the top three, not just the first.** On 50 questions kept apart from
-  tuning, the list can answer 44. For those, the first result was right
-  59% of the time, and the top three included a right one 80% of the time.
-- **The list has gaps.** Common crates such as `serde` and `anyhow` aren't in
-  Awesome Rust, so they can't be recommended.
+- **Read the top three, not just the first.** On 40 questions that were never
+  used for tuning, the first result was right for 20. The top three included
+  a right answer for 28, and the full results for 33.
+- **`CONFIDENCE high` is rare.** It means a right answer is very likely in the
+  top three. That was true all 17 times it appeared in 130 questions, though the
+  first result was wrong in 4 of them.
+- **It matches words, not meaning.** If a question misses, try the words a
+  crate's own description would use.
 - **For finding things in code, `repograph` did no better than plain text
   search.** In a test with nine AI agents and 30 questions, agents with only
   `grep` got 29 right, and agents with `repograph` 27 or 28.
@@ -72,22 +81,15 @@ when they open this folder.
 
 ## Update the data
 
-The data is a snapshot: crates.io from December 30, 2026, and Awesome Rust from
-December 29, 2026.
+The data is a snapshot: crates.io from <!-- crates-date -->December 30, 2026<!-- / -->,
+and Awesome Rust from <!-- list-date -->December 29, 2026<!-- / -->. Once a month,
+GitHub prepares an update that is checked before it's added.
 
-1. Replace `awesome-rust.md` with the
-   [current list](https://raw.githubusercontent.com/rust-unofficial/awesome-rust/main/README.md),
-   then run `cargo run`.
-2. Download the [crates.io data](https://static.crates.io/db-dump.tar.gz) (about
-   3 GB), then run:
+To do it yourself, install Rust and run this. It downloads about 3 GB:
 
-   ```bash
-   python tools/crates_deps.py db-dump.tar.gz
-   python tools/rustgraph.py dag --write
-   python tools/rustgraph.py selftest
-   ```
-
-You only need Rust for the first step.
+```bash
+python tools/update.py
+```
 
 ## License
 
@@ -95,7 +97,8 @@ You only need Rust for the first step.
   [Apache 2.0](LICENSE-APACHE), whichever you prefer.
 - **`awesome-rust.md`:** [CC0](LICENSE-CC0), from the Awesome Rust contributors.
   Thank you to everyone who maintains that list.
-- **`index/`:** built from that list and from crates.io's public data.
+- **`index/`:** built from that list and from crates.io's public data. The short
+  descriptions in it were written by each crate's authors.
 
 This is an independent project. It isn't affiliated with Awesome Rust, crates.io
 or the Rust Foundation.

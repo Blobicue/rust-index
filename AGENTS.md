@@ -1,11 +1,13 @@
 # Using this repo as an index
 
-`awesome-rust.md` is a copy of [Awesome Rust](https://github.com/rust-unofficial/awesome-rust),
-a curated list of Rust projects. This directory turns it into something an agent
-can query instead of scan.
+This directory answers "which Rust crate should I use?" from two sources:
 
-**`awesome-rust.md` is the only source of truth. Everything in `index/` is
-generated: regenerate it, never hand-edit it.**
+- `awesome-rust.md`, a copy of [Awesome Rust](https://github.com/rust-unofficial/awesome-rust),
+  a list of Rust projects chosen by its curators.
+- The popular crates that list does not have, such as `serde`. They are added
+  automatically when at least 100 other projects on crates.io use them directly.
+
+**Everything in `index/` is generated: regenerate it, never hand-edit it.**
 
 `AGENT-PROMPT.md` says all of this in one self-contained page, for pasting to
 an agent that does not have the repo yet.
@@ -13,8 +15,8 @@ an agent that does not have the repo yet.
 ## There are two tools here
 
 **`tools/rustgraph.py` — this document.** Which crate should I use? It indexes
-the curated list: 2,116 projects, categories, crates.io download counts and a
-dependency graph. Specific to `awesome-rust`.
+the curated list and more than 1,000 popular crates it does not have, with
+categories, crates.io download counts and a dependency graph.
 
 **`repograph/` — see `repograph/README.md`.** How does this code work? It
 indexes *any* Rust checkout: symbols, docs, references, and the verified
@@ -22,7 +24,7 @@ examples from doc comments. It shares no code with `tools/` and can be split
 into its own repository whenever that is worth doing.
 
 **`graph.py` at the root is the front door over both.** `use "<need>"` chains
-them: the list picks candidate crates, the indexer opens each one from the
+them: the index picks candidate crates, the indexer opens each one from the
 local cargo registry, and out comes verified working code. Neither engine can
 do that alone, and neither was changed to allow it -- both keep their own entry
 points and their own gates.
@@ -33,7 +35,7 @@ python graph.py use "parse a toml file"
 
 They answer different questions and are honest about different things.
 `rustgraph` picks a crate; `repograph` explains one. Neither pretends to
-certainty it has not measured: `rustgraph` reports 59% top-1 against 80%
+certainty it has not measured: `rustgraph` reports 50% top-1 against 70%
 top-3, and `repograph` reports that searching it is no better than ripgrep and
 that its verified doc examples are the part that is not a guess.
 
@@ -55,7 +57,7 @@ python tools/rustgraph.py stack axum
 `stack` answers the half of the question a category cannot: not "which crate",
 but "what comes with it", plus what the crate **requires** versus what is
 feature-gated. It is derived from the dependency graph rather than authored — two crates that share a Cargo.toml co-occur, and **lift** corrects for
-ubiquity, so it reports `tonic`+`prost` and `quinn`+`rustls` rather than
+ubiquity, so it reports `tonic`+`prost` and `axum`+`tower-http` rather than
 `everything`+`serde_json`. `ask` shows the same for its leading answer.
 
 ```bash
@@ -65,22 +67,25 @@ python tools/rustgraph.py recipe cli
 Recipes are stacks per archetype — cli, web-service, tui, parser, data,
 http-client, wasm — in `tools/recipes.json`. They are the one **hand-authored**
 thing here, so every crate they name is resolved against the index on each run: a
-name that is stale, mistyped or invented prints `NOT IN THIS LIST` rather than
+name that is stale, mistyped or invented prints `NOT IN THIS INDEX` rather than
 passing as advice. Each step leads with the *role* ("Argument parsing") and the
 crate second, because the role is the durable half.
 
-That resolution doubles as a gap report on the list itself. `recipe cli` marks
-**anyhow** uncovered and `recipe parser` marks **serde** — neither is in
-`awesome-rust.md`, though real stacks need both.
+`ask`'s BEST MATCHES and each `recipe` step say where they come from:
+`awesome-rust.md:<line>` for the list, or `NOT IN AWESOME RUST` with the number of
+projects that use the crate. **Other blocks do not**: `cat`, `stack`, `dag`,
+`features`, `example`, and `ask`'s own OTHER OPTIONS and COMMONLY USED WITH.
 
-`ask`'s BEST MATCHES and each `recipe` step cite `awesome-rust.md:<line>`, so those
-claims can be checked against the source. **Other blocks do not** — `cat`,
-`stack`, `dag`, `features`, `example`, and `ask`'s own OTHER OPTIONS and
-COMMONLY USED WITH carry no citation. Where citations appear they are accurate:
-all 303 URL-bearing ones were verified against the list externally.
+**How `ask` ranks.** Two rankings are made separately and combined by place,
+because their scores do not compare.
 
-**How `ask` ranks.** The taxonomy is matched first, because in a hand-curated list
-it carries more signal than the prose — matching names alone lets "async" drag in
+*By words*, over every project: name, description, keywords and categories. Rare
+words count for more, matching more of the question counts for more, and so does
+the number of projects that use the crate directly. Downloads would be the wrong
+measure here, since they are led by helper crates nobody picks by hand.
+
+*By category*, over the list only. In a hand-curated list the taxonomy carries
+more signal than the prose — matching names alone lets "async" drag in
 async-std, async-dropper and async-graphql on nothing but string overlap. Beyond
 the category names, each category also carries the vocabulary its members are
 *described* with, aggregated over its whole subtree; that is what lets
@@ -116,16 +121,17 @@ It is **shown, not ranked on**: discounting adoption by staleness was swept and
 traded misses rather than fixing them, so the tool reports the fact and lets the
 reader weigh it.
 
-**Confidence.** Every `ask` prints `CONFIDENCE high|LOW` with the share of the
-query — measured in characters, so a non-ASCII query cannot claim full coverage
-off one surviving word — that the index actually matched.
+The category ranking counts half as much as the word ranking. The settings were
+swept in 648 combinations on 90 open questions, and the best one gained a single
+question in the top three over the values chosen beforehand, so those were kept.
 
-**It is weakly calibrated, and that is measured, not estimated.** On a 30-query
-external evaluation, **about a quarter of `high` verdicts were wrong** and **about
-half of `LOW` verdicts carried the right answer**. Treat `high` as "the index
-matched most of what you asked", not as "this answer is correct", and treat `LOW`
-as "check this", not as "this is wrong". A guessed (`?` / UNVERIFIED) crate name
-now forces LOW regardless of coverage.
+**Confidence.** `CONFIDENCE high` means both rankings have the first answer in
+their top three, and it matches at least two thirds of the question's words. On
+the 90 questions used to set that rule, 15 were rated high: the first answer was
+right for 13 of them, and a right one was in the top three for all 15. On the 40
+sealed questions only 2 were rated high; the first answer was wrong for both, and
+a right one was in the top three for both. So read `high` as "the answer is among
+the first three", and `LOW` as the normal case. A guessed name is always LOW.
 
 ## Regenerate it
 
@@ -141,16 +147,17 @@ Two stages, each printing its own numbers:
 | `graph` | entries | `index/nodes.jsonl`, `index/edges.jsonl`, `index/categories.json` |
 
 Run one alone with `cargo run -- extract` or `cargo run -- graph`. Neither uses
-the network. To take a newer list, replace `awesome-rust.md` with the current
-`awesome-rust.md` of Awesome Rust and run `cargo run`.
+the network. `python tools/update.py` refreshes everything: the list, this index
+and the crates.io data. `.github/workflows/update.yml` does the same once a month
+and opens a pull request.
 
 ## What's committed
 
 Tracked: everything an agent needs on a fresh clone, with no network access and
 no build — the list-derived artifacts (`entries.jsonl`, `nodes.jsonl`,
 `edges.jsonl`, `categories.json`) and the crates.io-derived ones
-(`crate-identity.json`, `downloads.json`, `dep-edges.jsonl`, `dag.json`,
-`crate-vocabulary.json`, `crates-provenance.json`). About 6MB in total.
+(`crate-identity.json`, `popular.jsonl`, `users.json`, `downloads.json`, `dep-edges.jsonl`, `dag.json`,
+`crate-vocabulary.json`, `crates-provenance.json`). About 12MB in total.
 
 Every tracked artifact regenerates byte-identically **from the same list and
 the same dump snapshot**, so a re-run leaves a clean tree. A newer dump will
@@ -230,13 +237,10 @@ by default, what to opt into, and the exact Cargo.toml line.
 
 **Implicit features matter as much as declared ones.** Cargo creates a feature
 per optional dependency, so `chrono`'s `serde` feature appears in no features map
-anywhere — it exists only because chrono optionally depends on serde, a crate
-this list does not even carry. Recovering those needs every optional dependency,
+anywhere — it exists only because chrono optionally depends on serde. Recovering those needs every optional dependency,
 not just the ones indexed here.
 
-Covers **1,022 of 1,524** resolved crates (67%) — 1,013 with a declared features map,
-the rest reachable only through implicit ones. Cargo internals (`__tls`, weak-dep
-`foo?` syntax) are filtered out as noise.
+Cargo internals (`__tls`, weak-dep `foo?` syntax) are filtered out as noise.
 
 ```bash
 python tools/rustgraph.py example reqwest
@@ -259,22 +263,21 @@ python tools/crates_deps.py <db-dump.tar.gz>   # then: rustgraph.py dag --write
 ~2.9GB compressed and far larger unpacked, so it is streamed twice out of the tarball
 and filtered to our nodes — nothing is ever unpacked to disk.
 
-This raised crate identity from 807 to **1,524 of 2,116** projects and produced
-**9,064** `depends_on` edges of all kinds — `dag` uses the 7,473 normal ones and
-reaches 9,064 only with `--with-dev`. `index/crates-provenance.json` records which dump
-snapshot the committed artifacts came from.
+`python tools/rustgraph.py stats` prints how many crates and dependencies that
+gives, and `index/crates-provenance.json` records which dump snapshot the
+committed artifacts came from.
 
 Identity is resolved by descending confidence, because one repo usually publishes
 many crates (`tokio-rs/tokio` also ships tokio-util, tokio-stream, …):
 
-| Source | Count | Confidence |
-|---|---:|---|
-| `readme` — crates.io link or badge in the list | 804 | high |
-| `repo-exact` — crate named after the repo | 475 | high |
-| `repo-alias` — conventional alias (`curl-rust` → `curl`) | 90 | high |
-| `repo-downloads` — no name match, took the most downloaded | 155 | **low** |
+| Source | Confidence |
+|---|---|
+| `readme` — crates.io link or badge in the list | high |
+| `repo-exact` — crate named after the repo | high |
+| `repo-alias` — conventional alias (`curl-rust` → `curl`) | high |
+| `repo-downloads` — no name match, took the most downloaded | **low** |
 
-`ask` marks the low-confidence 155 with `?` and `UNVERIFIED`.
+`ask` marks the low-confidence ones with `?` and `UNVERIFIED`.
 
 Some projects have moved to another GitHub owner since their crate was
 published, so the two addresses no longer match. `tools/moved.json` holds the
@@ -293,56 +296,37 @@ that for yourself.
 `selftest` is a gate, not a score. It asserts the exact answers the ranking was
 tuned to give, so it can only ever report the tuning set -- it says the tool has
 not regressed, never that it is good. `python tools/rustgraph.py eval` reports
-the other thing, against 50 queries in `tools/eval/held-out.json` held out from
-the tuning set:
+the other thing, against questions in `tools/eval/held-out.json` that are kept
+apart. Right answers out of 40 in the sealed half of the December 2026 set, which
+was run once, after everything was final:
 
-| | reachable | first | top three | returned |
-|---|---|---|---|---|
-| reworded (familiar topics, sentence wording) | 30/30 | 60% | 83% | 90% |
-| sealed (unfamiliar topics, written blind) | 14/20 | 57% | 71% | 79% |
-| both | 44/50 | **59%** | **80%** | **86%** |
+| | first | top three | anywhere |
+|---|---|---|---|
+| 0.1.0, the list and the category ranking | 14 | 17 | 24 |
+| 0.2.0, with popular crates and both rankings | **20** | **28** | **33** |
 
-Two things follow, and they are the difference between using this well and
-being misled by it.
+An agent that had never seen this tool wrote those questions and their accepted
+answers, so the answers are its judgment.
 
-**Read the top three, not the first.** First-place is right 59% of the time and
-the answer is in the top three 80% of the time. That gap is the single most
-useful fact about this tool. The results are mutual alternatives from one
-category, so scanning three costs nothing and buys 21 points.
+**Read the top three, not the first.** Scanning three costs nothing and turns 20
+right answers into 28.
 
-**The list is the binding limit, not the ranking.** 6 of the 20 blind queries
-name something `awesome-rust` does not carry at all -- password hashing, `uuid`,
-`base64`, spreadsheets, big integers, state machines. No amount of scoring work
-reaches those, and 30% is the rate at which ordinary questions hit one. Of what
-is actually present, the tool returns it 86% of the time. Retrieval headroom is
-the 14 points; corpus headroom is much larger and belongs to the list.
+**It matches words, not meaning.** "Open a window and receive keyboard input"
+misses `winit`, whose description says none of that. That is what the remaining
+misses have in common.
 
-**`reworded` is in-sample for two constants.** `IDF_ALPHA` and `ANCHOR_GAMMA`
-were chosen by maximising reworded recall, so its 60/83/90 are fitted numbers
-for those two knobs and the +1 top-three, +2 returned they bought is an
-in-sample gain, not a held-out one. `sealed` was not looked at until after those
-constants were fixed, and it measured the same change at **exactly zero**. When
-one number has to be quoted, quote sealed.
-
-The two sets differ on purpose. `reworded` restates the selftest queries as
-sentences, so it isolates wording robustness on topics the index handles.
-`sealed` was written before the last ranking change and not run until after, so
-it carries unfamiliar topics too. It scores lower, and it is the honest number.
-
-Do not tune against either file. The moment you do, they stop measuring
-anything and you are back to reporting the tuning set -- which is exactly what
-happened to `reworded`, and why the disclosure above exists rather than a
-better number. Both sets are now spent for judging a *new* change: their
-failures have been read and reasoned about. Honest measurement of the next
-ranking change needs a set written fresh and not run until after it lands.
+Do not tune against these questions. All of them have been read by now, so an
+honest measurement of the next ranking change needs new ones, written by someone
+who has not seen the tool and not run until after the change is final.
 
 ## Tried and rejected
 
 Six plausible improvements were measured and not kept. They are recorded
 here because every one of them looks obviously correct until you measure it, and
 because a later reader who has the same idea should start from the number rather
-than rebuild it. The numbers in this section and in the limits below come from
-the August 2026 data, when the list had 1,702 projects.
+than rebuild it. The numbers in this section come from
+the August 2026 data, when the index held only the list, with 1,702 projects,
+and only the category ranking.
 
 **Ecosystem clustering.** The affinity graph does not cluster: one 134-node
 component at lift >= 2, still one 35-node blob at lift >= 8. 135 crates with
@@ -428,35 +412,16 @@ obvious cause was not the real one.
 
 ## Known limits — read before trusting output
 
-1. **1,524 of 2,116 projects have crate identity; 592 do not.** Those are
-    applications, non-Rust resources, and projects not published to crates.io.
-    They still rank and cite correctly, they just have no deps or downloads.
-2. **155 crate names are low-confidence guesses**, marked `?` / `UNVERIFIED`.
-    Confirm on crates.io before running `cargo add` on one.
-3. **A crate whose category does not match the query cannot be surfaced.**
-    Three separate mechanisms were tried against this and all three measured
-    worse: splitting compound keywords into parts (22/27 against 25/27), a
-    phrase bonus for compounds (returned yukikaze for "async http client"), and
-    the same phrase bonus capped so it cannot out-earn the words spelled apart
-    (28/30 with it off, 27/30 or worse with it on). `crossbeam` was never
-    surfaced at any setting, because `rpds` draws 71.7 points from its category
-    alone and no node-level evidence overcomes that.
-    This is the architecture's ceiling, not a tuning gap. `crossbeam` provides
-    lock-free structures but lives in `Libraries/Concurrency`, which scores 0.0
-    for "lock free data structures", while `Libraries/Data structures` scores
-    51.2 — so `rpds` wins. Every attempt to let node-level evidence overcome a
-    legitimate category match scored worse overall. Fixing it properly means
-    retrieving over nodes first and using categories to re-rank, or embeddings —
-    a different design, not a bigger constant.
-4. **The DAG covers 1,306 projects**, being those with both crate identity and at
-    least one dependency edge to another indexed project. Dependencies on crates
-    outside this list are not edges here.
-5. **Multi-concept queries surface the dominant concept only.** "async http client
+1. **Hundreds of listed projects have no crate name.** Those are applications,
+    non-Rust resources, and projects not published to crates.io. They still rank
+    and cite correctly, they just have no dependencies or downloads.
+2. **Names marked `?` / `UNVERIFIED` are guesses.** Confirm on crates.io before
+    running `cargo add` on one.
+3. **It matches words, not meaning.** When the results look unrelated, ask again
+    in the words the crate would use to describe itself.
+4. **Popular does not mean good.** The added crates were counted, not reviewed,
+    and helper crates such as `tempfile` can rank high on a common word.
+5. **Dependencies on crates outside this index are not edges here.**
+6. **Multi-concept queries surface the dominant concept only.** "async http client
     with rustls" returns HTTP clients; `rustls` needs its own query.
-6. **A query still has to land on some category.** Category names are matched
-    first, then the vocabulary its members are *described* with, which covers most
-    wording the list itself never uses. When nothing clears the bar `ask` prints
-    `NO CATEGORY MATCHED THIS WORDING` and marks the results as guesses; browse
-    with `cat` and retry in the list's own terms.
-7. **Dump-derived artifacts are a snapshot.** Check `crates-provenance.json` and
-    re-run `crates_deps.py` if the download counts look stale.
+7. **The data is a snapshot.** Check `crates-provenance.json` for its date.

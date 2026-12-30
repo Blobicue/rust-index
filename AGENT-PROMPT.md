@@ -4,8 +4,8 @@ Paste this whole file to an agent that needs to pick Rust crates.
 
 ---
 
-This repo is the `awesome-rust` curated list (over 2,100 Rust projects) turned into a
-queryable index. Instead of grepping a list of over 2,000 lines, ask it what to use and
+This repo is a queryable index of the `awesome-rust` curated list (over 2,000 Rust
+projects) and more than 1,000 popular crates that list does not have. Instead of grepping a list of over 2,000 lines, ask it what to use and
 get back crates with real adoption numbers and exact source citations.
 
 ## Get it
@@ -44,25 +44,30 @@ Recipes: `cli`, `web-service`, `tui`, `parser`, `data`, `http-client`, `wasm`.
 
 ## What it knows
 
-2,116 projects, 367 categories, 1,524 resolved to crates.io with download counts,
-and 7,473 runtime dependency edges from the crates.io database dump (9,064
-including dev-dependencies, which `dag` excludes by default).
+Projects, categories, crates.io names, download counts, features, and which
+crates depend on which. `python tools/rustgraph.py stats` prints the counts.
+
+Results come from two places, and each one says which:
+
+- `awesome-rust.md:<line>`: chosen by the curators of the Awesome Rust list.
+- `NOT IN AWESOME RUST`: added automatically, because at least 100 other projects
+    use it directly. Nobody reviewed it.
 
 ## Rules
 
-- **Check `CONFIDENCE` before trusting an order.** Every `ask` prints
-    `CONFIDENCE high` or `CONFIDENCE LOW` with the share of your query the index
-    matched. LOW means the results are candidates to verify, not a ranking.
-    `NO MATCH` (exit 1) means nothing scored at all.
+- **Check `CONFIDENCE`.** `high` means two different rankings agree and most of
+    your words matched. That is rare. A right answer was in the
+    top three all 17 times it appeared in 130 questions. `LOW`
+    is the normal case: compare the top three. `NO MATCH` (exit 1) means nothing
+    scored at all.
 - **Cite, don't assert.** `ask`'s best matches and `recipe` steps carry
-    `awesome-rust.md:<line>` — quote it. Other blocks (`stack`, `cat`, `features`,
+    their source — quote it. Other blocks (`stack`, `cat`, `features`,
     `example`, and ask's own alternatives list) do not cite; do not invent one.
 - **Never hand-edit anything in `index/`.** It is generated. Regenerate it with
     `cargo run`.
 - **Never run a `cargo add` marked `UNVERIFIED` or `?` without checking
-    crates.io first.** 679 names are repo-derived rather than read from
-    crates.io — 155 resolved to a crate by download count, plus 524 with no
-    resolved identity at all. They are wrong whenever repo and crate names
+    crates.io first.** Those names come from the repository, not from crates.io.
+    They are wrong whenever repo and crate names
     differ: `curl-rust` ships `curl`.
 - **Query capabilities, not brands**: "http client", "argument parsing",
     "terminal ui". Naming a crate outright also works, but only when the name is
@@ -73,37 +78,20 @@ including dev-dependencies, which `dag` excludes by default).
 - **Heed `DORMANT`.** A result marked so has not published in three years or
     more; downloads are cumulative, so a dead crate keeps its popularity. Check
     it is still maintained before depending on it.
-- **Read the top three, not just the first.** Measured on 50 held-out queries,
-    counting only the 44 the list can actually answer: the first result is right
-    **59%** of the time, the right answer is in the top three **80%** of the
-    time, and it is returned somewhere **86%** of the time. Against all 50 asked,
-    including the ones no ranking can answer, first place is right 52%. The
-    results are mutual alternatives from one category, so scanning three costs
-    nothing. Run `python tools/rustgraph.py eval` to reproduce this.
-- **`CONFIDENCE high` is weakly calibrated.** Roughly a quarter of `high`
-    verdicts were wrong and about half of `LOW` ones were right. Read `high` as
-    "matched most of your query", not "this is correct". On off-distribution
-    wording almost everything comes back `LOW`, which is the tool telling you
-    the truth rather than failing.
+- **Read the top three, not just the first.** On 40 questions never used for
+    tuning, the first result was right for 20, a right one was in the top three
+    for 28, and it was returned somewhere for 33.
+- **Use a crate's likely words.** This matches words, not meaning. If the results
+    look unrelated, ask again the way a crate would describe itself.
 
 ## Known limits
 
-- 592 projects have no crate identity: applications, resources, and anything
-    never published to crates.io. They still rank and cite correctly.
+- Hundreds of listed projects have no crate name: applications, resources, and
+    anything never published to crates.io. They still rank and cite correctly.
 - Multi-concept queries return the dominant concept only. "async http client with
     rustls" gives HTTP clients; query `rustls` separately.
 - Download counts are a snapshot. See `index/crates-provenance.json` for which
     crates.io dump they came from.
-- **The list, not the ranking, is the binding limit.** Of 20 blindly-written
-    queries, 6 named something `awesome-rust` does not carry at all -- password
-    hashing, `uuid`, `base64`, spreadsheets, big integers, state machines. Expect
-    roughly **30% of ordinary questions to hit a crate that is simply absent**.
-    When results look unrelated, that is the likely cause; check crates.io
-    directly rather than accepting the closest thing the list happens to hold.
-- Some ecosystem staples are missing from the underlying list entirely, including
-    `serde`, `anyhow`, `thiserror`, `uuid` and `embedded-hal`. `recipe` flags the
-    ones it names as NOT IN THIS LIST. That means the list does not carry a
-    crate, not that it does not exist.
 - Plurals and British spelling are folded (`arguments`/`argument`,
     `serialisation`/`serialization`), but there is **no fuzzy matching**. A
     misspelling is a dead end: `webscoket servr` returns NO MATCH.

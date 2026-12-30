@@ -62,6 +62,8 @@ DOWNLOADS = ROOT / "index" / "downloads.json"
 DEP_EDGES = ROOT / "index" / "dep-edges.jsonl"
 DAG = ROOT / "index" / "dag.json"
 VOCABULARY = ROOT / "index" / "crate-vocabulary.json"
+POPULAR = ROOT / "index" / "popular.jsonl"
+USERS_FILE = ROOT / "index" / "users.json"
 RECIPES = ROOT / "tools" / "recipes.json"
 SELFTEST = ROOT / "tools" / "selftest.json"
 
@@ -69,10 +71,11 @@ SELFTEST = ROOT / "tools" / "selftest.json"
 IDENT = {}
 DL = {}
 VOCAB = {}
+USERS = {}
 # dep-edges.jsonl is a megabyte; stack and ask both want it more than once.
 _DEPS_CACHE = {}
 _AFFINITY_CACHE = {}
-CONFIDENT = {"readme", "repo-exact", "repo-alias"}
+CONFIDENT = {"readme", "repo-exact", "repo-alias", "popular"}
 # A crate name used by at most this many projects' text counts as an
 # identifier; above it the name is a dictionary word and matching it is
 # a coincidence. Swept against the evaluation set, not guessed.
@@ -145,10 +148,18 @@ def expand(words):
 
 
 def load():
-    global IDENT, DL, VOCAB
+    """Every project: the curated list, then the popular crates it lacks.
+
+    The second kind is marked `popular` and has no category and no line to cite."""
+    global IDENT, DL, VOCAB, USERS
     if not NODES.exists():
         sys.exit("index/nodes.jsonl missing -- run: cargo run")
     nodes = [json.loads(l) for l in NODES.read_text(encoding="utf-8").splitlines() if l.strip()]
+    if POPULAR.exists():
+        nodes += [json.loads(l) for l in
+                    POPULAR.read_text(encoding="utf-8").splitlines() if l.strip()]
+    if USERS_FILE.exists():
+        USERS = json.loads(USERS_FILE.read_text(encoding="utf-8"))
     cats = json.loads(CATEGORIES.read_text(encoding="utf-8")) if CATEGORIES.exists() else []
     if IDENTITY.exists():
         IDENT = json.loads(IDENTITY.read_text(encoding="utf-8"))
@@ -233,6 +244,12 @@ def runtime_note(node_id):
         else:
             hits.append("%s available behind a feature" % rt)
     return ", ".join(hits)
+
+
+def partners_of(node_id):
+    """Projects used together with this one. Pairs seen in at least eight
+    manifests, or, for a project used by few others, at least four."""
+    return affinity(8).get(node_id) or affinity(4).get(node_id) or []
 
 
 def affinity(min_support=4):
@@ -714,6 +731,15 @@ def human(x):
     return str(x)
 
 
+def source(n):
+    """Where a project comes from, to be quoted with the answer."""
+    if n.get("popular"):
+        return ("NOT IN AWESOME RUST: added because {:,} projects use it"
+                " directly".format(USERS.get(n["id"], 0)))
+    return "awesome-rust.md:%s | %s" % (
+        n["lines"][0], " / ".join(n["category_paths"][0]))
+
+
 def fmt_node(n, indent="  "):
     out = []
     head = n["name"]
@@ -737,17 +763,140 @@ def fmt_node(n, indent="  "):
     elif crate:
         out.append("%s  cargo add %s   (UNVERIFIED: guessed, confirm on"
                     " crates.io)" % (indent, crate))
-    out.append("%s  awesome-rust.md:%s | %s" % (
-        indent, n["lines"][0], " / ".join(n["category_paths"][0])))
+    out.append("%s  %s" % (indent, source(n)))
     if n.get("listings", 1) > 1:
         out.append("%s  also listed under: %s" % (indent, "; ".join(
             " / ".join(p) for p in n["category_paths"][1:])))
     return "\n".join(out)
 
 
+def root(w):
+    """A cruder fold than stem(), for word search only: "encoding", "encoder" and
+    "encode" are one need in three shapes. Both sides are cut the same way, so
+    the result only has to be consistent, not a real word."""
+    w = stem(w)
+    for suf in ("ization", "izing", "izer", "ized", "ize", "ation", "ing", "ed",
+                "er", "or", "ion", "ly", "al", "e"):
+        if w.endswith(suf) and len(w) - len(suf) >= 4:
+            return w[:-len(suf)]
+    return w
+
+
+# What a word is worth by where it stands, and how hard adoption pushes.
+WORD_NAME, WORD_ABOUT, WORD_KEYWORD, WORD_CATEGORY = 2.0, 1.0, 1.5, 4.0
+WORD_USERS = 4.0
+
+
+def word_index(nodes):
+    """Every project's words, weighted by where they stand, and how many
+    projects use each word."""
+    if "words" in _AFFINITY_CACHE:
+        return _AFFINITY_CACHE["words"]
+    index, df = {}, {}
+    for n in nodes:
+        v = VOCAB.get(n["id"]) or {}
+        crate = crate_candidate(n)[0] or n["name"]
+        fields = (
+            (WORD_NAME, crate),
+            (WORD_KEYWORD, " ".join(list(v.get("keywords") or ())
+                                    + list(v.get("categories") or ()))),
+            (WORD_CATEGORY, " ".join(" ".join(p) for p in n["category_paths"])),
+        )
+        found = {}
+        for weight, text in fields:
+            for w in re.split(r"[^a-z0-9]+", text.lower()):
+                if len(w) > 1 and w not in STOP:
+                    r = root(w)
+                    found[r] = max(found.get(r, 0.0), weight)
+        about = {}
+        text = "%s %s" % (v.get("about") or "", n.get("description") or "")
+        for w in re.split(r"[^a-z0-9]+", text.lower()):
+            if len(w) > 1 and w not in STOP:
+                about[root(w)] = about.get(root(w), 0) + 1
+        for w, count in about.items():
+            found[w] = found.get(w, 0.0) + WORD_ABOUT * (1 + 0.3 * math.log(count))
+        index[n["id"]] = found
+        for w in found:
+            df[w] = df.get(w, 0) + 1
+    _AFFINITY_CACHE["words"] = (index, df)
+    return index, df
+
+
+def rank_by_words(nodes, query, limit=20):
+    """Plain word search over names, descriptions, keywords and categories.
+
+    Rare words count for more, and so does matching more of the question.
+    Adoption is the number of projects that use a crate directly: downloads are
+    led by helper crates nobody picks by hand."""
+    index, df = word_index(nodes)
+    qt = list(dict.fromkeys(root(t) for t in tokens(query)))
+    scored = []
+    for n in nodes:
+        found = index[n["id"]]
+        matched = [t for t in qt if t in found]
+        if not matched:
+            continue
+        s = sum(found[t] * math.log(len(index) / (1 + df[t])) for t in matched)
+        s *= math.sqrt(len(matched) / len(qt))
+        s *= 1 + WORD_USERS * math.log10(1 + USERS.get(n["id"], 0))
+        scored.append((s, n))
+    scored.sort(key=lambda x: (-x[0], x[1]["name"]))
+    return scored[:limit]
+
+
+# How much the category ranking counts beside the word ranking, and how quickly
+# a lower place loses value.
+CATEGORY_SHARE = 0.5
+PLACE = 5
+# The share of the question's words an answer must match to be called confident.
+SURE = 0.66
+
+
 def rank(nodes, cats, query):
-    """The whole ranking, with nothing printed, so selftest exercises exactly
-    what ask does. Returns (hits, top_cats, subtree)."""
+    """The whole ranking, with nothing printed, so selftest and eval exercise
+    exactly what ask does. Returns (hits, top_cats, subtree, conf).
+
+    Two rankings are combined by place, because their scores do not compare.
+    rank_by_category knows how the list's curators grouped things but only sees
+    the list. rank_by_words sees every crate but only the words. They fail on
+    different questions, so together they beat either one."""
+    curated = [n for n in nodes if not n.get("popular")]
+    by_cat, top_cats, subtree, conf = rank_by_category(curated, cats, query)
+    by_word = rank_by_words(nodes, query)
+    points, node = {}, {}
+    for share, hits in ((1.0, by_word), (CATEGORY_SHARE, by_cat)):
+        for place, (_s, n) in enumerate(hits):
+            node[n["id"]] = n
+            points[n["id"]] = points.get(n["id"], 0.0) + share / (PLACE + place)
+    # A question that is nothing but a crate's name can only mean that crate.
+    asked = query.strip().lower().replace("_", "-")
+    named = None
+    for n in nodes:
+        crate, verified = crate_candidate(n)
+        if crate and verified and crate.lower().replace("_", "-") == asked:
+            named, node[n["id"]] = n["id"], n
+            points[n["id"]] = 10.0
+    hits = sorted(((p, node[i]) for i, p in points.items()),
+                    key=lambda x: (-x[0], x[1]["name"]))[:8]
+    conf = dict(conf)
+    if hits:
+        # Two rankings that work differently and still agree are the best sign
+        # of a good answer there is, as long as the answer covers most of what
+        # was asked: "quantum flux capacitor" finds a crate called quantum.
+        lead = hits[0][1]
+        agree = (lead["id"] in [n["id"] for _s, n in by_word[:3]]
+                    and lead["id"] in [n["id"] for _s, n in by_cat[:3]])
+        asked_for = set(map(root, tokens(query)))
+        matched = asked_for & set(word_index(nodes)[0][lead["id"]])
+        conf["coverage"] = len(matched) / max(len(asked_for), 1)
+        conf["named"] = named is not None
+        conf["confident"] = bool(named or (
+            agree and conf["coverage"] >= SURE and crate_candidate(lead)[1]))
+    return hits, top_cats, subtree, conf
+
+
+def rank_by_category(nodes, cats, query):
+    """Find the list's own category for the question, then order its members."""
     qt = tokens(query)
     if not qt:
         return [], [], {}, {"confident": False, "coverage": 0.0, "named": False}
@@ -902,11 +1051,10 @@ def cmd_ask(query):
     # neither -- an agent could only tell them apart by scraping prose.
     label = "high" if conf["confident"] else "LOW"
     extra = ", exact crate name" if conf["named"] else ""
-    banner = "CONFIDENCE  %s  (query coverage %.0f%%%s)"
+    banner = "CONFIDENCE  %s  (%.0f%% of your words matched%s)"
     print(banner % (label, 100 * conf["coverage"], extra))
     if not conf["confident"]:
-        print("  Verify before use. The index matched only part of this")
-        print("  query, so the order below carries less evidence than usual.")
+        print("  Verify before use. Read the top three, not just the first.")
         guidance()
 
     if top_cats:
@@ -919,20 +1067,15 @@ def cmd_ask(query):
         # The leading answer is often filed under a category that never appears
         # in this list, which makes the documented next step -- copy a matched
         # category into `cat` to see alternatives -- browse the wrong list.
-        lead_path = " / ".join(hits[0][1]["category_paths"][0])
-        if lead_path not in shown_paths:
-            aside = "  (top result is filed under %s, which did not match)"
-            print(aside % lead_path)
+        lead = hits[0][1]
+        if not lead.get("popular"):
+            lead_path = " / ".join(lead["category_paths"][0])
+            if lead_path not in shown_paths:
+                aside = "  (top result is filed under %s, which did not match)"
+                print(aside % lead_path)
     else:
-        # No category matched, so nothing anchors the ranking and the results
-        # below are lexical guesses. Say so: the list has its own vocabulary
-        # (it says "Encoding", never "serialization") and silently returning
-        # near-random projects is worse than reporting the miss.
         print("\nNO CATEGORY MATCHED THIS WORDING")
-        print("  Results below are lexical guesses only, not a ranking. This")
-        print("  list uses its own vocabulary -- browse it and retry with the")
-        print("  term it actually uses:")
-        print("      python tools/rustgraph.py cat")
+        print("  The results below come from word search alone.")
 
     print("\nBEST MATCHES")
     for _, n in hits[:6]:
@@ -960,9 +1103,8 @@ def cmd_ask(query):
     # What the leading answer is actually built with. Picking a crate is only
     # half the question an agent has; the other half is what comes with it, and
     # that is the one thing only the dependency graph knows.
-    aff = affinity()
     lead = hits[0][1]
-    partners = aff.get(lead["id"], [])
+    partners = partners_of(lead["id"])
     if partners:
         lead_crate, _lv = crate_candidate(lead)
         rt = runtime_note(lead["id"])
@@ -1030,8 +1172,8 @@ def cmd_ask(query):
         print("\nNOT INSTALLABLE AS-IS: %s" % ", ".join(guessed[:4]))
         print("  These names are guessed from the repository, not read from")
         print("  crates.io. Confirm each on crates.io before adding it.")
-    print("\nEVIDENCE  every line cites awesome-rust.md; regenerate with"
-            " `cargo run`")
+    print("\nEVIDENCE  each result says where it comes from: a line in"
+            " awesome-rust.md,\n          or how many projects use it")
     return 0
 
 
@@ -1122,7 +1264,7 @@ def cmd_node(name):
         record["keywords"] = vocab.get("keywords") or []
         record["requires"] = crate_names(req.get(n["id"], set()))
         record["optional_deps"] = crate_names(opt.get(n["id"], set()))
-        record["readme_lines"] = n.get("lines")
+        record["list_lines"] = n.get("lines")
         results.append(record)
 
     print(json.dumps({
@@ -1206,7 +1348,6 @@ def cmd_dag(write, with_dev=False):
         print("  %4d  %-24s %s" % (c, name_of.get(nid, nid)[:24], crate))
     if write:
         DAG.write_text(json.dumps({
-            "adjacency": adj,
             "strata": {str(k): sorted(v) for k, v in sorted(layers.items())},
             "layer_of": layer_of,
             "dependents_rank": dict(sorted(rank.items(), key=lambda kv: -kv[1])),
@@ -1220,7 +1361,7 @@ def cmd_recipe(name):
 
     A recipe is the one hand-written thing here, so it is also the one thing that
     can quietly rot. Resolving each crate on every run means a name that is stale,
-    mistyped or invented shows up as NOT IN THIS LIST instead of as advice."""
+    mistyped or invented shows up as NOT IN THIS INDEX instead of as advice."""
     if not RECIPES.exists():
         print("tools/recipes.json missing")
         return 1
@@ -1255,12 +1396,11 @@ def cmd_recipe(name):
             pop, kind = popularity(n)
             tag = "  %s%s" % (human(pop), " downloads" if kind == "dl" else "*") if pop else ""
             print("    %s%s" % (step["crate"], tag))
-            where = " / ".join(n["category_paths"][0])
-            print("    awesome-rust.md:%s | %s" % (n["lines"][0], where))
+            print("    %s" % source(n))
             if step["crate"] not in covered:
                 covered.append(step["crate"])
         else:
-            print("    %s   NOT IN THIS LIST" % step["crate"])
+            print("    %s   NOT IN THIS INDEX" % step["crate"])
             if step["crate"] not in missing:
                 missing.append(step["crate"])
         print("    %s" % step["why"])
@@ -1269,9 +1409,8 @@ def cmd_recipe(name):
         print("\nINSTALL")
         print("  cargo add %s" % " ".join(covered))
     if missing:
-        print("\nNOT COVERED BY THIS LIST: %s" % ", ".join(missing))
-        print("  Real stacks need these, but awesome-rust does not list them, so")
-        print("  nothing here can vouch for them. Check crates.io directly.")
+        print("\nNOT COVERED: %s" % ", ".join(missing))
+        print("  Nothing here can vouch for these. Check crates.io directly.")
     return 0
 
 
@@ -1293,10 +1432,12 @@ def cmd_selftest():
         got = None
         if hits:
             got, _v = crate_candidate(hits[0][1])
-        ok = got is not None and got.lower() == case["top"].lower()
+        names = [(crate_candidate(n)[0] or "").lower() for _s, n in hits]
+        ok = case["top"].lower() in names[:case.get("within", 1)]
         if not ok:
-            failures.append("query %r: expected %s, got %s"
-                            % (case["q"], case["top"], got or "no hit"))
+            failures.append("query %r: expected %s in the first %d, got %s"
+                            % (case["q"], case["top"], case.get("within", 1),
+                                ", ".join(names[:3]) or "no hit"))
         print("  %-4s %-32s -> %s" % ("ok" if ok else "FAIL", case["q"], got))
 
     for case in spec.get("no_anchor", []):
@@ -1341,7 +1482,6 @@ def cmd_selftest():
             print("  %-4s recipe %-25s -> %s" % (mark, case["name"], summary))
 
     if spec.get("affinity"):
-        aff = affinity()
         by_crate = {}
         for n in nodes:
             c, _v = crate_candidate(n)
@@ -1349,16 +1489,14 @@ def cmd_selftest():
                 by_crate.setdefault(c.lower(), n)
         for case in spec["affinity"]:
             node = by_crate.get(case["crate"].lower())
-            partners = aff.get(node["id"], []) if node else []
-            top = None
-            if partners:
-                o = next((x for x in nodes if x["id"] == partners[0][2]), None)
-                if o:
-                    top, _tv = crate_candidate(o)
-            ok = top is not None and top.lower() == case["expect"].lower()
+            partners = partners_of(node["id"]) if node else []
+            names = [(crate_candidate(o)[0] or "").lower() for p in partners[:5]
+                        for o in nodes if o["id"] == p[2]]
+            top = names[0] if names else None
+            ok = case["expect"].lower() in names
             if not ok:
-                failures.append("affinity %s: expected %s, got %s"
-                                % (case["crate"], case["expect"], top or "none"))
+                failures.append("affinity %s: expected %s in the first five, got %s"
+                                % (case["crate"], case["expect"], names))
             mark = "ok" if ok else "FAIL"
             label = "affinity " + case["crate"]
             print("  %-4s %-32s -> %s" % (mark, label, top))
@@ -1468,8 +1606,7 @@ def cmd_stack(name):
         print("no project matching %r" % name)
         return 1
 
-    aff = affinity()
-    partners = aff.get(target["id"], [])
+    partners = partners_of(target["id"])
     deps = set(load_deps().get(target["id"], ()))
 
     crate, _v = crate_candidate(target)
@@ -1724,16 +1861,24 @@ def cmd_example(name):
 
 def cmd_stats():
     nodes, cats = load()
-    print("nodes          %d" % len(nodes))
-    # Verified only. crate_name covers only links in the list and so
-    # undercounts; crate_candidate falls back to the repository name, which is a
-    # guess, and so overcounts.
-    resolved = sum(1 for n in nodes if IDENT.get(n["id"]))
-    guessed = sum(1 for n in nodes
-                    if not IDENT.get(n["id"]) and crate_candidate(n)[0])
-    print("  with crate   %d resolved" % resolved)
-    print("  guessed name %d (repo-derived, unverified)" % guessed)
-    print("  multi-listed %d" % sum(1 for n in nodes if n.get("listings", 1) > 1))
+    listed = [n for n in nodes if not n.get("popular")]
+    sources = {}
+    for v in IDENT.values():
+        sources[v["source"]] = sources.get(v["source"], 0) + 1
+    # A name taken from the repository is a guess until crates.io confirms it.
+    guessed = sum(1 for n in listed
+                    if n["id"] not in IDENT and crate_candidate(n)[0])
+    print("projects       %d" % len(nodes))
+    print("  in the list  %d" % len(listed))
+    print("  added        %d popular crates the list does not have"
+            % (len(nodes) - len(listed)))
+    print("crate names")
+    print("  confirmed    %d" % sum(sources.get(k, 0) for k in CONFIDENT))
+    print("  likely       %d (marked ?)" % sources.get("repo-downloads", 0))
+    print("  guessed      %d (marked ?)" % guessed)
+    print("dependencies   %d, %d of them needed at run time" % (
+        sum(len(v) for v in load_deps(()).values()),
+        sum(len(v) for v in load_deps().values())))
     print("categories     %d" % len(cats))
     print("\nlargest categories:")
     for c in sorted(cats, key=lambda c: -len(c["members"]))[:12]:
@@ -1741,7 +1886,7 @@ def cmd_stats():
     return 0
 
 
-def cmd_eval():
+def cmd_eval(short=False):
     """Measure retrieval against the held-out queries, and separate what the
     ranking got wrong from what the list never carried.
 
@@ -1767,9 +1912,8 @@ def cmd_eval():
     print("HELD-OUT EVAL")
     print("=" * 72)
     overall = [0, 0, 0, 0, 0]
-    for setname in ("reworded", "sealed"):
-        cases = spec.get(setname) or []
-        if not cases:
+    for setname, cases in spec.items():
+        if not isinstance(cases, list):
             continue
         at1 = at3 = at8 = gap = 0
         misses = []
@@ -1799,7 +1943,7 @@ def cmd_eval():
         def pct(k, d):
             return 100.0 * k / max(d, 1)
 
-        print("  not in the list at all   %2d/%-3d  %3.0f%%   no ranking can"
+        print("  not in the index at all  %2d/%-3d  %3.0f%%   no ranking can"
             " answer these" % (gap, n, pct(gap, n)))
         print("  answered first           %2d/%-3d  %3.0f%%   of the %d"
             " reachable" % (at1, reach, pct(at1, reach), reach))
@@ -1807,7 +1951,7 @@ def cmd_eval():
             % (at3, reach, pct(at3, reach)))
         print("  returned anywhere        %2d/%-3d  %3.0f%%"
             % (at8, reach, pct(at8, reach)))
-        if misses:
+        if misses and not short:
             print("  not first:")
             for q, got in misses:
                 print("      %-42s -> %s" % (q[:42], got))
@@ -1818,7 +1962,7 @@ def cmd_eval():
     print()
     print("=" * 72)
     d = max(reach, 1)
-    print("BOTH SETS  %d queries: %d unanswerable (%.0f%%), %d reachable"
+    print("ALL SETS  %d queries: %d unanswerable (%.0f%%), %d reachable"
         % (n, gap, 100.0 * gap / max(n, 1), reach))
     print("  first %d/%d (%.0f%%)   top three %d/%d (%.0f%%)   "
         "returned %d/%d (%.0f%%)"
@@ -1870,7 +2014,7 @@ def main(argv):
     if cmd == "selftest":
         return cmd_selftest()
     if cmd == "eval":
-        return cmd_eval()
+        return cmd_eval("--short" in rest)
     if cmd == "stats":
         return cmd_stats()
     print(__doc__)

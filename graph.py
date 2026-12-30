@@ -12,7 +12,7 @@ Both engines keep their own entry points. This adds a door, not a rewrite.
 
 What the chain inherits, and does not launder:
 
-    rustgraph picks the right crate first 59% of the time and within three 80%,
+    rustgraph picks a right crate first half of the time and within three 70%,
     so `use` shows three candidates rather than pretending to know.
 
     `start` finds an author-written introduction for roughly 60% of crates. A
@@ -137,14 +137,14 @@ def cmd_use(need, limit=3):
     nodes, cats = CRATES.load()
     hits, _tc, _sub, _conf = CRATES.rank(nodes, cats, need)
     if not hits:
-        print('NO MATCH for %r in the curated list.' % need)
+        print('NO MATCH for %r in the index.' % need)
         return 1
 
     print('NEED  %s' % need)
     print('=' * 70)
-    print('%d candidates. The list picks the right crate first about 59%% of'
+    print('%d candidates. The first is right about half of the time, and a right'
         % limit)
-    print('the time and within three about 80%, so read all of them.')
+    print('one is among the three about 70% of the time, so read all of them.')
 
     shown = 0
     for _score, node in hits:
@@ -154,15 +154,13 @@ def cmd_use(need, limit=3):
         if not crate:
             continue
         shown += 1
-        line = (node.get('lines') or [None])[0]
         print()
         print('-' * 70)
         print('%d. %s%s' % (shown, crate,
             '' if verified else '   [UNVERIFIED NAME -- check crates.io]'))
         if node.get('description'):
             print('   %s' % node['description'][:150])
-        if line:
-            print('   awesome-rust.md:%d' % line)
+        print('   %s' % CRATES.source(node))
 
         path = find_crate(crate)
         if not path:
@@ -320,7 +318,7 @@ def main(argv):
         print('Commands')
         print('    use "<need>"            which crate, and verified code for'
             ' it')
-        print('    which "<need>"          which crate only (the curated list)')
+        print('    which "<need>"          which crate only')
         print('    crate <name> <cmd>...   ask about one crate\'s code')
         print('    selftest                check the join still holds')
         print()

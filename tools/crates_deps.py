@@ -1,19 +1,25 @@
 #!/usr/bin/env python3
-"""crates_deps.py -- resolve crate identity and dependency edges from the
-crates.io database dump.
+"""crates_deps.py -- take everything the index needs from the crates.io database
+dump.
 
-Supplies the three things the curated list cannot: crate identity for entries with no
-crates.io link, reverse-mapped from the GitHub URL via the dump's `repository`
-column; download counts, so ranking is no longer popularity-blind; and
-depends_on edges between indexed projects, which is the actual DAG.
+The curated list has no crate names for many entries, no adoption, no features
+and no dependencies. It also misses crates that nearly every project uses, such
+as serde. The dump has all of that:
+
+  * which crate each listed project publishes
+  * the popular crates the list does not have
+  * keywords, features, downloads, and dependencies between them
+
+Popular means used directly by many other projects, not downloaded often:
+download totals are led by helper crates that nobody picks by hand.
 
 The dump is ~2.9GB compressed and far larger unpacked, so it is streamed twice
-straight out of the tarball and filtered to our nodes; nothing is unpacked.
+straight out of the tarball; nothing is unpacked.
 
     python tools/crates_deps.py <path/to/db-dump.tar.gz>
 
-Writes index/crate-identity.json, index/downloads.json, index/dep-edges.jsonl
-and index/crate-vocabulary.json.
+Writes index/crate-identity.json, index/popular.jsonl, index/users.json,
+index/downloads.json, index/dep-edges.jsonl and index/crate-vocabulary.json.
 """
 
 import csv
@@ -30,6 +36,12 @@ IDENTITY = ROOT / "index" / "crate-identity.json"
 DOWNLOADS = ROOT / "index" / "downloads.json"
 DEP_EDGES = ROOT / "index" / "dep-edges.jsonl"
 KEYWORDS = ROOT / "index" / "crate-vocabulary.json"
+POPULAR = ROOT / "index" / "popular.jsonl"
+USERS = ROOT / "index" / "users.json"
+
+# A crate outside the list is added when at least this many other projects
+# depend on it directly.
+MIN_USERS = 100
 
 # Addresses confirmed to have moved, so both sides of the join agree.
 MOVED = json.loads(
@@ -48,10 +60,14 @@ def norm_repo(url):
     m = GH.search(url)
     if not m:
         return None
+    found = plain_repo(m)
+    return MOVED.get(found, found)
+
+
+def plain_repo(m):
     owner, repo = m.group(1), m.group(2)
     repo = repo[:-4] if repo.lower().endswith(".git") else repo
-    found = "https://github.com/%s/%s" % (owner.lower(), repo.lower())
-    return MOVED.get(found, found)
+    return "https://github.com/%s/%s" % (owner.lower(), repo.lower())
 
 
 def text_lines(fileobj):
@@ -176,6 +192,29 @@ def load_nodes():
     return [json.loads(l) for l in NODES.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
+def possible_moves(dump):
+    """(crates.io address, list address) pairs that share a crate name but not an
+    address. Most are two different projects, so each one has to be checked."""
+    want = {}
+    for n in load_nodes():
+        m = GH.search(n.get("github_url") or "")
+        if m:
+            repo = plain_repo(m)
+            want.setdefault(repo.split("/")[-1], set()).add(repo)
+    out = set()
+    for _base, stream in members(dump, {"crates.csv"}):
+        for row in csv.DictReader(stream):
+            m = GH.search(row.get("repository") or "")
+            if not m:
+                continue
+            old = plain_repo(m)
+            short = old.split("/")[-1]
+            if row["name"].lower() in repo_aliases(short):
+                out |= {(old, new) for new in want.get(short, ()) if new != old}
+        break
+    return out
+
+
 def main(argv):
     if len(argv) < 2:
         sys.exit(__doc__)
@@ -191,41 +230,32 @@ def main(argv):
     print("nodes %d | readme crate names %d | github repos %d"
             % (len(nodes), len(target_names), len(repo_to_nodes)))
 
-    # ---- pass 1: crates.csv (identity + downloads) then versions.csv (latest)
-    crates = {}          # crate_id -> {name, downloads, repo}
-    all_names = {}       # crate_id -> name, for every crate in the dump
+    # ---- pass 1: every crate, and its newest version that was not yanked
+    crates = {}          # crate_id -> {name, downloads, repo, about}
     by_name = {}         # name -> crate_id
     by_repo = {}         # normalised repo -> [crate_id]
-    latest = {}          # crate_id -> (created_at, version_id)
+    latest = {}          # crate_id -> (created_at, version_id, keywords, ...)
 
-    print("pass 1: crates.csv + versions.csv ...")
+    print("pass 1: crates.csv + versions.csv ...", flush=True)
     for base, stream in members(dump, {"crates.csv", "versions.csv"}):
         r = csv.DictReader(stream)
         if base == "crates.csv":
             for row in r:
                 name = (row.get("name") or "").strip()
-                # Every crate's name, not just the kept ones. Cargo creates an
-                # implicit feature per optional dependency, and those deps are
-                # mostly outside this list -- chrono's `serde` feature exists
-                # only because it optionally depends on serde, which the list
-                # does not carry.
-                all_names[row["id"]] = name
-                repo = norm_repo(row.get("repository") or "")
-                keep = name.lower() in target_names or (repo and repo in repo_to_nodes)
-                if not keep:
-                    continue
                 cid = row["id"]
+                repo = norm_repo(row.get("repository") or "")
                 # Current dumps carry no crate-level downloads column; the
-                # total is the sum over versions, accumulated in pass 1b below.
+                # total is the sum over versions, accumulated below.
                 crates[cid] = {
-                    "name": name,
-                    "downloads": 0,
-                    "repo": repo,
+                    "name": name, "downloads": 0, "repo": repo,
+                    "url": (row.get("repository") or "").strip(),
+                    "about": " ".join((row.get("description") or "").split()),
                 }
-                by_name.setdefault(name.lower(), cid)
-                if repo:
+                if name.lower() in target_names:
+                    by_name.setdefault(name.lower(), cid)
+                if repo and repo in repo_to_nodes:
                     by_repo.setdefault(repo, []).append(cid)
-            print("  kept %d crates" % len(crates))
+            print("  %d crates" % len(crates), flush=True)
         else:
             for row in r:
                 cid = row.get("crate_id")
@@ -242,16 +272,10 @@ def main(argv):
                 created = row.get("created_at") or ""
                 cur = latest.get(cid)
                 if cur is None or created > cur[0]:
-                    # Keywords are author-assigned synonyms and categories are
-                    # crates.io's own taxonomy -- a second opinion on what this
-                    # crate is, in vocabulary the list never uses.
-                    latest[cid] = (
-                        created, row["id"],
-                        pg_array(row.get("keywords")),
-                        pg_array(row.get("categories")),
-                        sorted(default_closure(row.get("features"))),
-                        feature_map(row.get("features")))
-            print("  latest versions for %d crates" % len(latest))
+                    # Kept raw: only a few of these are ever parsed.
+                    latest[cid] = (created, row["id"], row.get("keywords"),
+                                    row.get("categories"), row.get("features"))
+            print("  latest versions for %d crates" % len(latest), flush=True)
 
     # ---- resolve each node to a crate
     ver_to_crate = {v[1]: cid for cid, v in latest.items()}
@@ -291,40 +315,58 @@ def main(argv):
                     crates[cid]["repo"], [])}) if crates[cid]["repo"] else [],
             }
 
-    node_of_crate = {v["crate_id"]: k for k, v in identity.items()}
-    want_versions = {v[1] for cid, v in latest.items() if cid in node_of_crate}
+    # ---- pass 2: who depends on what, over the newest version of every crate
+    print("pass 2: dependencies.csv ...", flush=True)
+    listed = {v["crate_id"] for v in identity.values()}
+    using = {}           # crate_id -> crates that depend on it directly
+    rows = {}            # crate_id -> [(dependency, kind, optional)]
+    for base, stream in members(dump, {"dependencies.csv"}):
+        for row in csv.DictReader(stream):
+            src = ver_to_crate.get(row.get("version_id"))
+            dep, kind = row.get("crate_id"), row.get("kind") or "0"
+            if not src or src == dep or dep not in crates:
+                continue
+            if kind == "0":
+                using.setdefault(dep, set()).add(src)
+            rows.setdefault(src, []).append(
+                (dep, kind, (row.get("optional") or "").lower() in ("t", "true")))
 
-    # ---- pass 2: dependencies.csv, filtered to edges between indexed projects
-    print("pass 2: dependencies.csv ...")
+    def users(cid):
+        """Direct users from other repositories. A project's own helper crates
+        would otherwise look popular because their siblings depend on them."""
+        home = crates[cid]["repo"]
+        return sum(1 for s in using.get(cid, ())
+                    if not home or crates[s]["repo"] != home)
+
+    popular = {}
+    for cid in using:
+        if cid not in listed and cid in latest and len(using[cid]) >= MIN_USERS:
+            n = users(cid)
+            if n >= MIN_USERS:
+                popular[cid] = n
+    for cid in popular:
+        c = crates[cid]
+        identity["https://crates.io/crates/" + c["name"]] = {
+            "crate": c["name"], "crate_id": cid, "source": "popular",
+            "downloads": c["downloads"], "candidates": [],
+        }
+    print("  %d popular crates outside the list" % len(popular))
+
+    node_of_crate = {v["crate_id"]: k for k, v in identity.items()}
     edges, seen = [], set()
     implicit = {}        # crate_id -> optional dep names (implicit features)
-    for base, stream in members(dump, {"dependencies.csv"}):
-        r = csv.DictReader(stream)
-        for row in r:
-            vid = row.get("version_id")
-            if vid not in want_versions:
+    for src in node_of_crate:
+        for dep, kind, optional in rows.get(src, ()):
+            if optional and kind == "0":
+                implicit.setdefault(src, set()).add(crates[dep]["name"])
+            if dep not in node_of_crate:
                 continue
-            dep_cid = row.get("crate_id")
-            if ((row.get("optional") or "").lower() in ("t", "true")
-                    and row.get("kind") == "0"):
-                owner = ver_to_crate.get(vid)
-                if owner:
-                    implicit.setdefault(owner, set()).add(
-                        all_names.get(dep_cid, ""))
-            if dep_cid not in node_of_crate:
-                continue
-            src_cid = ver_to_crate.get(vid)
-            if not src_cid or src_cid == dep_cid:
-                continue
-            a, b = node_of_crate.get(src_cid), node_of_crate[dep_cid]
-            if not a or (a, b) in seen:
+            a, b = node_of_crate[src], node_of_crate[dep]
+            if (a, b) in seen:
                 continue
             seen.add((a, b))
-            edges.append({
-                "from": a, "to": b, "kind": "depends_on",
-                "dep_kind": row.get("kind") or "0",
-                "optional": (row.get("optional") or "").lower() in ("t", "true"),
-            })
+            edges.append({"from": a, "to": b, "kind": "depends_on",
+                            "dep_kind": kind, "optional": optional})
 
     by_source = {}
     for v in identity.values():
@@ -346,11 +388,14 @@ def main(argv):
         entry = latest.get(v["crate_id"])
         if not entry:
             continue
-        keywords, categories, default_on = entry[2], entry[3], entry[4]
-        declared = entry[5] if len(entry) > 5 else {}
+        keywords, categories = pg_array(entry[2]), pg_array(entry[3])
+        default_on = sorted(default_closure(entry[4]))
+        declared = feature_map(entry[4])
+        about = crates[v["crate_id"]]["about"]
         implied = sorted(x for x in implicit.get(v["crate_id"], set()) if x)
-        if keywords or categories or default_on or declared or implied:
+        if about or keywords or categories or default_on or declared or implied:
             vocab[node_id] = {
+                "about": about,
                 "keywords": keywords,
                 "last_published": (entry[0] or "")[:10] if entry else "",
                 "categories": categories,
@@ -366,6 +411,19 @@ def main(argv):
     downloads = {k: v["downloads"] for k, v in identity.items()}
     DOWNLOADS.write_text(
         json.dumps(downloads, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    USERS.write_text(json.dumps(
+        {k: users(v["crate_id"]) for k, v in identity.items()},
+        indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    with open(POPULAR, "w", encoding="utf-8", newline="\n") as f:
+        for cid in sorted(popular, key=lambda c: crates[c]["name"]):
+            c = crates[cid]
+            f.write(json.dumps({
+                "id": "https://crates.io/crates/" + c["name"],
+                "name": c["name"], "names": [c["name"]], "popular": True,
+                "primary_url": c["url"] or "https://crates.io/crates/" + c["name"],
+                "crate_name": c["name"], "description": c["about"],
+                "category_paths": [], "sections": [], "lines": [], "listings": 0,
+            }, sort_keys=True) + "\n")
     DEP_EDGES.write_text(
         "".join(json.dumps(e, sort_keys=True) + "\n"
                 for e in sorted(edges, key=lambda e: (e["from"], e["to"]))),
@@ -375,14 +433,16 @@ def main(argv):
         "dump_snapshot": SNAPSHOT["id"],
         "source": "https://static.crates.io/db-dump.tar.gz",
         "nodes": len(nodes),
-        "identity_resolved": len(identity),
+        "identity_resolved": len(identity) - len(popular),
+        "popular": len(popular),
+        "popular_means_users": MIN_USERS,
         "identity_by_source": by_source,
         "dep_edges": len(edges),
         "crate_collisions": {k: sorted(v) for k, v in collisions.items()},
     }, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
     print("\ndump snapshot %s" % SNAPSHOT["id"])
-    print("identity resolved for %d/%d nodes" % (len(identity), len(nodes)))
+    print("identity resolved for %d/%d nodes" % (len(identity) - len(popular), len(nodes)))
     for k in sorted(by_source):
         print("  %-16s %d" % (k, by_source[k]))
     print("depends_on edges between indexed projects: %d" % len(edges))
