@@ -101,7 +101,7 @@ def index_for(crate_path, quiet=True, lang='rust'):
             crate_path, '-o', out]
     if lang != 'rust':
         cmd += ['--lang', lang]
-    subprocess.run(cmd, capture_output=quiet, text=True)
+    subprocess.run(cmd, capture_output=quiet, encoding='utf-8', errors='replace')
     return out if os.path.exists(meta) else None
 
 
