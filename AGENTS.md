@@ -122,8 +122,9 @@ traded misses rather than fixing them, so the tool reports the fact and lets the
 reader weigh it.
 
 The category ranking counts half as much as the word ranking. The settings were
-swept in 648 combinations on 90 open questions, and the best one gained a single
-question in the top three over the values chosen beforehand, so those were kept.
+swept in 648 combinations on 90 open questions, and the best one put only
+two more right answers in the top three than the values chosen beforehand, so
+those were kept.
 
 **Confidence.** `CONFIDENCE high` means both rankings have the first answer in
 their top three, and it matches at least two thirds of the question's words. On

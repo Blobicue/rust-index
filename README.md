@@ -56,7 +56,8 @@ These are measurements, and some of them are not flattering.
   a right answer for 28, and the full results for 33.
 - **`CONFIDENCE high` is rare.** It means a right answer is very likely in the
   top three. That was true all 17 times it appeared in 130 questions, though the
-  first result was wrong in 4 of them.
+  first result was wrong in 4 of them. 90 of those questions were used to set
+  the rule, so expect a little less in practice.
 - **It matches words, not meaning.** If a question misses, try the words a
   crate's own description would use.
 - **For finding things in code, `repograph` did no better than plain text

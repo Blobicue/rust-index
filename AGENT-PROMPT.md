@@ -57,7 +57,8 @@ Results come from two places, and each one says which:
 
 - **Check `CONFIDENCE`.** `high` means two different rankings agree and most of
     your words matched. That is rare. A right answer was in the
-    top three all 17 times it appeared in 130 questions. `LOW`
+    top three all 17 times it appeared in 130 questions, 90 of which were used to set the
+    rule. `LOW`
     is the normal case: compare the top three. `NO MATCH` (exit 1) means nothing
     scored at all.
 - **Cite, don't assert.** `ask`'s best matches and `recipe` steps carry
