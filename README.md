@@ -35,7 +35,7 @@ counts, features and dependencies from crates.io:
 - the <!-- listed -->2,116<!-- / --> projects in the
   [Awesome Rust](https://github.com/rust-unofficial/awesome-rust) list, which
   people chose by hand
-- <!-- popular -->1,269<!-- / --> popular crates that aren't in that list, such as
+- <!-- popular -->1,268<!-- / --> popular crates that aren't in that list, such as
   `serde` and `anyhow`, because at least 100 other projects use them directly
 
 Every top result says which of the two it comes from. Crates with no release in
