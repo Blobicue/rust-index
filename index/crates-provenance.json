@@ -1,0 +1,19 @@
+{
+ "crate_collisions": {
+  "cdrs-tokio": [
+   "https://crates.io/crates/cdrs-tokio",
+   "https://github.com/krojew/cdrs-tokio"
+  ]
+ },
+ "dep_edges": 9064,
+ "dump_snapshot": "2026-12-30-020012",
+ "identity_by_source": {
+  "readme": 804,
+  "repo-alias": 90,
+  "repo-downloads": 155,
+  "repo-exact": 475
+ },
+ "identity_resolved": 1524,
+ "nodes": 2116,
+ "source": "https://static.crates.io/db-dump.tar.gz"
+}

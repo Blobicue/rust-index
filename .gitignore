@@ -1,0 +1,10 @@
+target/
+__pycache__/
+*.pyc
+
+# graph.py keeps its indexes of crates here.
+.cache/
+
+.env
+.idea/
+.vscode/

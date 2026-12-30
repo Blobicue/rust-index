@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tools:
+    name: Tools (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Choosing a crate
+        run: python tools/rustgraph.py selftest
+      # Printed for a person to read. It never fails, because a gate on these
+      # questions would soon mean tuning for them.
+      - name: Accuracy on questions kept apart (information only)
+        run: python tools/rustgraph.py eval
+      - name: Both tools together
+        run: python graph.py selftest
+      - name: Reading Rust code
+        run: |
+          python repograph/index.py . -o rust-idx
+          python repograph/repograph.py rust-idx selftest
+      - uses: actions/checkout@v7
+        with:
+          repository: gorilla/mux
+          ref: v1.8.1
+          path: go-example
+          persist-credentials: false
+      - name: Reading Go code
+        run: |
+          python repograph/index.py go-example -o go-idx --lang go
+          python repograph/repograph.py go-idx selftest
+          python repograph/repograph.py go-idx returns http.Handler
+
+  index:
+    name: Index matches the list
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - run: cargo fmt -- --check
+      - run: cargo clippy --locked -- -D warnings
+      - name: Rebuild the index
+        run: cargo run --locked
+      # After a change to awesome-rust.md: run `cargo run`, commit index/.
+      - name: Fail if index/ is out of date
+        run: git diff --exit-code -- index/

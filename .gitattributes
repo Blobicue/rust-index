@@ -1,0 +1,3 @@
+# Compared byte for byte by CI, so never convert line endings.
+/index/** text eol=lf
+/awesome-rust.md text eol=lf
